@@ -1,0 +1,121 @@
+openapi: 3.1.0
+info:
+  title: PlantCare — Core
+  version: 1.0.0
+  description: Manage and take care of user's plants
+  contact:
+    name: Skupina 1
+servers:
+  - url: http://localhost:8080/v1
+    description: razvoj
+tags:
+  - name: plants
+    description: User plant management
+paths:
+  /users/plants:
+    get:
+      tags: [plants]
+      operationId: listPlants
+      summary: List the user's plants
+      responses:
+        '200':
+          description: User's plant list
+          content:
+            application/json:
+              schema: 
+                $ref: '#/components/schemas/PlantList'
+        '401': TODO # unauthorized
+        '400': TODO # bad request
+    post:
+      tags: [plants]
+      operationId: addPlant
+      summary: Add a plant to the user's collection
+      requestBody:
+        required: true
+        content:
+          # Name the plant explicitly
+          application/json:
+            schema:
+            #  $ref: TODO
+          # Upload a picture
+          image/jpeg:
+          image/png:
+      responses:
+        '201':
+          description: Plant created
+          content:
+            application/json:
+              schema:
+              #  $ref: TODO
+/users/plants/{plant-id}:
+  parameters:
+    - name: plant-id
+      in: path
+      required: true
+      # UUID
+      schema:
+        type: string
+        format: uuid
+  get:
+    tags: [plants]
+    opreationId: fetchPlantStatus
+    summary: Fetch plant status by ID
+    responses:
+      '200':
+        description: Plant status
+      '404':
+        description: Plant not found
+      # Ni avtentikacijskega tokena
+      '401':
+        description: Unauthorized
+      # Forbidden
+      '403':
+        description: Forbidden
+      '400':
+        description: Bad request
+/users/plants/checkup:
+  post:
+    tags: [plants]
+    opreationId: requestPlantCheckup
+    summary: Request plant checkup from image
+    requestBody:
+      required: true
+      content:
+        # Image upload
+        image/jpeg:
+        image/png:
+    responses:
+      '200':
+        description: Plant status is ready
+        content:
+          application/json:
+            schema:
+              # $ref: TODO
+      '400':
+        description: Bad request
+        content:
+          application/json:
+            schema:
+              # $ref: TODO
+components:
+  schemas:
+    Plant:
+      type: object
+      required: [id, scientificName, dryness, indoor]
+      properties:
+        id: {type: string, format: uuid}
+        commonName: {type: string, minLength: 1, maxLength: 255}
+        scientificName: {type: string, minLength: 1, maxLength: 255}
+        dryness: {type: integer}
+        indoor: {type: boolean}
+    
+    PlantList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Plant'
+  responses:
+    # Not authenticated
+    Unauthorized:
+
+    # No permission to access resource
+    Forbidden:
