@@ -1,0 +1,4 @@
+PlantList:
+  type: array
+  items:
+    $ref: 'Plant.yaml'

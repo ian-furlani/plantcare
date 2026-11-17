@@ -1,0 +1,28 @@
+openapi: 3.1.0
+info:
+  title: PlantCare — Core
+  version: 1.0.0
+  description: Manage and take care of user's plants
+  contact:
+    name: Skupina 1
+servers:
+  - url: http://localhost:8080/v1
+    description: razvoj
+tags:
+  - name: plants
+    description: User plant management
+paths:
+  /users/plants:
+    $ref: 'paths/plants.yaml
+  /users/plants/{plant-id}:
+    $ref: 'paths/plants-id.yaml'
+  /users/plants/checkup:
+    $ref: 'paths/checkup.yaml'
+# components:
+#   schemas:
+#     Plant:
+#       $ref: 'schemas/Plant.yaml'
+#     PlantList:
+#       $ref: 'schemas/PlantList.yaml'
+#   responses:
+    

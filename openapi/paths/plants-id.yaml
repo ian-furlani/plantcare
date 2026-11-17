@@ -1,0 +1,25 @@
+parameters:
+  - name: plant-id
+    in: path
+    required: true
+    # UUID
+    schema:
+      type: string
+      format: uuid
+get:
+  tags: [plants]
+  opreationId: fetchPlantStatus
+  summary: Fetch plant status by ID
+  responses:
+    '200':
+      description: Plant status
+    '404':
+      description: Plant not found
+    # Ni avtentikacijskega tokena
+    '401':
+      description: Unauthorized
+    # Forbidden
+    '403':
+      description: Forbidden
+    '400':
+      description: Bad request
