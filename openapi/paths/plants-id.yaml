@@ -13,6 +13,10 @@ get:
   responses:
     '200':
       description: Plant status
+      content:
+        application/json:
+          schema:
+            $ref: '../components/responses/PlantStatus.yaml'
     '404':
       description: Plant not found
     # Ni avtentikacijskega tokena

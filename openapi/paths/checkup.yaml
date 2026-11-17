@@ -6,15 +6,15 @@ post:
     required: true
     content:
       # Image upload
-      image/jpeg:
-      image/png:
+      image/jpeg: {}
+      image/png: {}
   responses:
     '200':
       description: Plant status is ready
       content:
         application/json:
           schema:
-            # $ref: TODO
+            $ref: '../components/schemas/PlantStatus.yaml'
     '400':
       description: Bad request
       content:

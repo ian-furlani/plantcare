@@ -3,7 +3,9 @@ Plant:
   required: [id, scientificName, dryness, indoor]
   properties:
     id: {type: string, format: uuid}
-    commonName: {type: string, minLength: 1, maxLength: 255}
-    scientificName: {type: string, minLength: 1, maxLength: 255}
+    commonName:
+      $ref: '../components/schemas/PlantCommonName.yaml'
+    scientificName:
+      $ref: '../components/schemas/PlantScientificName.yaml'
     dryness: {type: integer}
     indoor: {type: boolean}
