@@ -1,10 +1,12 @@
 PlantStatus:
   type: object
-  required: [id, message, condition]
+  required: [id, plantId, description, condition, nextSteps]
   properties:
     # identifier for status request
     id: {type: string, format: uuid}
+    plantId: {type: string, format: uuid}
     message: {type: string}
+    nextSteps: {type: string}
     category:
       type: string
       enum: [excellent, good, fair, bad, critical]

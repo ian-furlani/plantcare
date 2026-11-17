@@ -19,11 +19,15 @@ get:
             $ref: '../components/responses/PlantStatus.yaml'
     '404':
       description: Plant not found
-    # Ni avtentikacijskega tokena
+      $ref: '../components/responses/NotFound.yaml'
+    # User is not authenticated
     '401':
       description: Unauthorized
-    # Forbidden
+      $ref: '../components/responses/Unauthorized.yaml'
+    # User is authenticated but does not have access to the resource
     '403':
       description: Forbidden
+      $ref: '../components/responses/Forbidden.yaml'
     '400':
       description: Bad request
+      $ref: '../components/responses/BadRequest.yaml'

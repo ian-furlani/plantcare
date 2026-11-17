@@ -20,4 +20,4 @@ post:
       content:
         application/json:
           schema:
-            # $ref: TODO
+            $ref: '../components/responses/BadRequest.yaml'

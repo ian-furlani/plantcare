@@ -9,8 +9,21 @@ get:
         application/json:
           schema: 
             $ref: '../components/schemas/PlantList.yaml'
-    '401': TODO # unauthorited
-    '400': TODO # bad request
+    '401':
+      content:
+        application/json:
+          schema:
+            $ref: '../components/responses/Unauthorized.yaml'
+    '403':
+      content:
+        application/json:
+          schema:
+            $ref: '../components/responses/Forbidden.yaml'
+    '400':
+      content:
+        application/json:
+          schema:
+            $ref: '../components/responses/BadRequest.yaml'
 post:
   tags: [plants]
   operationId: addPlant
@@ -26,7 +39,7 @@ post:
             oneOf:
               - $ref: '../components/schemas/PlantCommonName.yaml'
               - $ref: '../components/schemas/PlantScientificName.yaml'
-      # Upload a picture
+      # Image upload
       image/jpeg: {}
       image/png: {}
   responses:
