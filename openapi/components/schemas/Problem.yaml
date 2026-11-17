@@ -1,0 +1,10 @@
+Problem:
+    type: object
+    required: [status, title]
+    properties: 
+        type: {type: string, format: uri-reference},
+        status: {type: integer},
+        title: {type: string},
+        detail: {type: string},
+        instance: {type: string, format: uri-reference}
+    additionalProperties: true
