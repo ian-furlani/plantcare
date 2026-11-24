@@ -10,20 +10,11 @@ get:
           schema: 
             $ref: '../components/schemas/PlantList.yaml'
     '401':
-      content:
-        application/json:
-          schema:
-            $ref: '../components/responses/Unauthorized.yaml'
+      $ref: '../components/responses/Unauthorized.yaml'
     '403':
-      content:
-        application/json:
-          schema:
-            $ref: '../components/responses/Forbidden.yaml'
+      $ref: '../components/responses/Forbidden.yaml'
     '400':
-      content:
-        application/json:
-          schema:
-            $ref: '../components/responses/BadRequest.yaml'
+      $ref: '../components/responses/BadRequest.yaml'
 post:
   tags: [plants]
   operationId: addPlant
@@ -31,14 +22,11 @@ post:
   requestBody:
     required: true
     content:
-      # Name the plant explicitly
       application/json:
         schema:
-          type: object
-          required:
-            oneOf:
-              - $ref: '../components/schemas/PlantCommonName.yaml'
-              - $ref: '../components/schemas/PlantScientificName.yaml'
+          oneOf:
+            - $ref: '../components/schemas/PlantCommonName.yaml'
+            - $ref: '../components/schemas/PlantScientificName.yaml'
       # Image upload
       image/jpeg: {}
       image/png: {}
@@ -53,3 +41,10 @@ post:
         application/json:
           schema:
             $ref: '../components/schemas/Plant.yaml'
+    '401':
+      $ref: '../components/responses/Unauthorized.yaml'
+    # User is authenticated but does not have access to the resource
+    '403':
+      $ref: '../components/responses/Forbidden.yaml'
+    '400':
+      $ref: '../components/responses/BadRequest.yaml'

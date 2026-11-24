@@ -8,7 +8,7 @@ parameters:
       format: uuid
 get:
   tags: [plants]
-  opreationId: fetchPlantStatus
+  operationId: fetchPlantStatus
   summary: Fetch plant status by ID
   responses:
     '200':
@@ -16,18 +16,14 @@ get:
       content:
         application/json:
           schema:
-            $ref: '../components/responses/PlantStatus.yaml'
+            $ref: '../components/schemas/PlantStatus.yaml'
     '404':
-      description: Plant not found
       $ref: '../components/responses/NotFound.yaml'
     # User is not authenticated
     '401':
-      description: Unauthorized
       $ref: '../components/responses/Unauthorized.yaml'
     # User is authenticated but does not have access to the resource
     '403':
-      description: Forbidden
       $ref: '../components/responses/Forbidden.yaml'
     '400':
-      description: Bad request
       $ref: '../components/responses/BadRequest.yaml'

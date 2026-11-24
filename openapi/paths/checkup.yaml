@@ -1,6 +1,6 @@
 post:
   tags: [plants]
-  opreationId: requestPlantCheckup
+  operationId: requestPlantCheckup
   summary: Request plant checkup from image
   requestBody:
     required: true
@@ -16,8 +16,4 @@ post:
           schema:
             $ref: '../components/schemas/PlantStatus.yaml'
     '400':
-      description: Bad request
-      content:
-        application/json:
-          schema:
-            $ref: '../components/responses/BadRequest.yaml'
+      $ref: '../components/responses/BadRequest.yaml'

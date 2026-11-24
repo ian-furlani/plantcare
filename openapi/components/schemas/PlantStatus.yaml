@@ -1,12 +1,13 @@
-PlantStatus:
-  type: object
-  required: [id, plantId, description, condition, nextSteps]
-  properties:
-    # identifier for status request
-    id: {type: string, format: uuid}
-    plantId: {type: string, format: uuid}
-    message: {type: string}
-    nextSteps: {type: string}
-    category:
-      type: string
-      enum: [excellent, good, fair, bad, critical]
+type: object
+required: [id, plantId, description, condition, nextSteps]
+properties:
+  # identifier for status request
+  id: {type: string, format: uuid}
+  description: {type: string}
+  condition: {type: string}
+  plantId: {type: string, format: uuid}
+  message: {type: string}
+  nextSteps: {type: string}
+  category:
+    type: string
+    enum: [excellent, good, fair, bad, critical]

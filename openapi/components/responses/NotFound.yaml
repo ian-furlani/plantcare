@@ -1,6 +1,5 @@
-NotFound: 
-  description: Resource not found
-  content: 
-    application/problem+json:
-      schema: 
-        $ref: '../schemas/Problem.yaml'
+description: Resource not found
+content: 
+  application/problem+json:
+    schema:
+      $ref: '../schemas/Problem.yaml'

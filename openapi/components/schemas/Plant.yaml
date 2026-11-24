@@ -1,11 +1,10 @@
-Plant:
-  type: object
-  required: [id, scientificName, dryness, indoor]
-  properties:
-    id: {type: string, format: uuid}
-    commonName:
-      $ref: '../components/schemas/PlantCommonName.yaml'
-    scientificName:
-      $ref: '../components/schemas/PlantScientificName.yaml'
-    dryness: {type: integer}
-    indoor: {type: boolean}
+type: object
+required: [id, scientificName, dryness, indoor]
+properties:
+  id: {type: string, format: uuid}
+  commonName:
+    $ref: 'PlantCommonName.yaml'
+  scientificName:
+    $ref: 'PlantScientificName.yaml'
+  dryness: {type: integer}
+  indoor: {type: boolean}
