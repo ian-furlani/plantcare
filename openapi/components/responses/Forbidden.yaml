@@ -1,0 +1,5 @@
+description: Access to resource is forbidden
+content: 
+  application/problem+json:
+    schema: 
+      $ref: '../schemas/Problem.yaml'

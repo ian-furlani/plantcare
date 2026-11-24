@@ -1,0 +1,19 @@
+post:
+  tags: [plants]
+  operationId: requestPlantCheckup
+  summary: Request plant checkup from image
+  requestBody:
+    required: true
+    content:
+      # Image upload
+      image/jpeg: {}
+      image/png: {}
+  responses:
+    '200':
+      description: Plant status is ready
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/PlantStatus.yaml'
+    '400':
+      $ref: '../components/responses/BadRequest.yaml'

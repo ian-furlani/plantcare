@@ -1,0 +1,50 @@
+get:
+  tags: [plants]
+  operationId: listPlants
+  summary: List the user's plants
+  responses:
+    '200':
+      description: User's plant list
+      content:
+        application/json:
+          schema: 
+            $ref: '../components/schemas/PlantList.yaml'
+    '401':
+      $ref: '../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../components/responses/Forbidden.yaml'
+    '400':
+      $ref: '../components/responses/BadRequest.yaml'
+post:
+  tags: [plants]
+  operationId: addPlant
+  summary: Add a plant to the user's collection
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          oneOf:
+            - $ref: '../components/schemas/PlantCommonName.yaml'
+            - $ref: '../components/schemas/PlantScientificName.yaml'
+      # Image upload
+      image/jpeg: {}
+      image/png: {}
+  responses:
+    '201':
+      description: Plant created
+      headers:
+        Location:
+          schema: {type: string, format: uri}
+          description: Location of the newly created resource.
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/Plant.yaml'
+    '401':
+      $ref: '../components/responses/Unauthorized.yaml'
+    # User is authenticated but does not have access to the resource
+    '403':
+      $ref: '../components/responses/Forbidden.yaml'
+    '400':
+      $ref: '../components/responses/BadRequest.yaml'
