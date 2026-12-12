@@ -56,6 +56,7 @@ public class PlantsResource implements PlantsApi {
     }
 
     @Override
+
     public PlantStatus requestPlantCheckup(File body) {
         return new PlantStatus(
                 UUID.fromString("90f2c2d7-a8eb-4203-bc81-c340fabcfd71"),
