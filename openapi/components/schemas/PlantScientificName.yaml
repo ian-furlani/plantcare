@@ -1,3 +1,4 @@
 type: string
+title: ScientificName
 minLength: 1
 maxLength: 255

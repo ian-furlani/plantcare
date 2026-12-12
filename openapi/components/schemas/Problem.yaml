@@ -1,4 +1,5 @@
 type: object
+title: Problem
 required: [status, title]
 properties: 
     type: {type: string, format: uri-reference}
