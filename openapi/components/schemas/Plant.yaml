@@ -1,4 +1,5 @@
 type: object
+title: Plant
 required: [id, scientificName, dryness, indoor]
 properties:
   id: {type: string, format: uuid}

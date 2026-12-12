@@ -1,4 +1,5 @@
 type: object
+title: PlantStatus
 required: [id, plantId, description, condition, nextSteps]
 properties:
   # identifier for status request
