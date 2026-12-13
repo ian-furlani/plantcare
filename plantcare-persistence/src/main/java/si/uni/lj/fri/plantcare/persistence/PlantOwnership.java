@@ -1,9 +1,6 @@
 package si.uni.lj.fri.plantcare.persistence;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.util.UUID;
 
@@ -17,8 +14,10 @@ public class PlantOwnership {
     private UUID id;
 
     @ManyToOne
-    private PlantEntity plant;
+    @JoinColumn(name = "plant_species_id", nullable = false)
+    private PlantSpeciesEntity plantSpecies;
 
     @ManyToOne
+    @JoinColumn(name = "owner_id", nullable = false)
     private UserEntity owner;
 }

@@ -8,8 +8,8 @@ import jakarta.persistence.Table;
 import java.util.UUID;
 
 @Entity
-@Table(name = "plants")
-public class PlantEntity {
+@Table(name = "plant_species")
+public class PlantSpeciesEntity {
     @Id
     private UUID id;
 
