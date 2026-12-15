@@ -10,5 +10,6 @@ CREATE TABLE users (
 CREATE TABLE plant_ownership (
     id UUID PRIMARY KEY,
     plant_species_id UUID REFERENCES plant_species(id) ON DELETE CASCADE NOT NULL,
-    owner_id UUID REFERENCES users(id) ON DELETE CASCADE NOT NULL
+    owner_id UUID REFERENCES users(id) ON DELETE CASCADE NOT NULL,
+    dryness_counter INTEGER NOT NULL DEFAULT 0
 );
