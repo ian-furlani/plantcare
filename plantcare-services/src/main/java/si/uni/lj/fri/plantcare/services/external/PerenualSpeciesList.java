@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.List;
 
-/** Odgovor Perenual {@code GET /api/species-list?q=...}. */
+/* Perenual API response -- species list */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record PerenualSpeciesList(List<Item> data) {
 

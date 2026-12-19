@@ -1,0 +1,5 @@
+description: Operation is not implemented yet
+content:
+  application/problem+json:
+    schema:
+      $ref: '../schemas/Problem.yaml'

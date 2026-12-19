@@ -1,0 +1,5 @@
+description: Request limit of an external service is reached
+content:
+  application/problem+json:
+    schema:
+      $ref: '../schemas/Problem.yaml'

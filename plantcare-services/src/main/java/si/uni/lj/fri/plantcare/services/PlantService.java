@@ -2,22 +2,34 @@ package si.uni.lj.fri.plantcare.services;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.WebApplicationException;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
+import si.uni.lj.fri.plantcare.persistence.PlantOwnershipEntity;
+import si.uni.lj.fri.plantcare.persistence.PlantOwnershipRepository;
+import si.uni.lj.fri.plantcare.persistence.PlantSpeciesEntity;
+import si.uni.lj.fri.plantcare.persistence.PlantSpeciesRepository;
+import si.uni.lj.fri.plantcare.persistence.UserEntity;
+import si.uni.lj.fri.plantcare.persistence.UserRepository;
+import si.uni.lj.fri.plantcare.persistence.WateringIntervalUnit;
 import si.uni.lj.fri.plantcare.services.external.PerenualSpeciesDetails;
 import si.uni.lj.fri.plantcare.services.external.PerenualSpeciesList;
 import si.uni.lj.fri.plantcare.services.external.PlantNetIdentifyResponse;
 
 import java.util.ArrayList;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 @ApplicationScoped
 public class PlantService {
     private static final Pattern NUMBER = Pattern.compile("\\d+");
     private static final int DEFAULT_INTERVAL_DAYS = 7;
+    /* Our Perenual API key has no access to species with this id or higher */
+    private static final int FIRST_UNSUPPORTED_SPECIES_ID = 3000;
 
     @Inject
     @RestClient
@@ -27,38 +39,168 @@ public class PlantService {
     @RestClient
     PlantNetClient plantNet;
 
+    @Inject
+    UserRepository users;
+
+    @Inject
+    PlantSpeciesRepository species;
+
+    @Inject
+    PlantOwnershipRepository ownerships;
+
     public PlantSpecies identifyPlant(byte[] image) {
         PlantNetIdentifyResponse response = call(() -> plantNet.identify(image));
         if (response.results() == null || response.results().isEmpty()) {
             throw new NoSuchElementException("Plant could not be identified");
         }
-        String scientificName = response.results().get(0).species().scientificNameWithoutAuthor();
-        return findPlant(scientificName);
+        String scientificName = response.results().getFirst().species().scientificNameWithoutAuthor();
+        // Perenual does not know every PlantNet name (e.g. hybrids like "Rosa × odorata"),
+        // so fall back to the name without the hybrid sign and then to the genus alone.
+        String withoutHybridSign = scientificName.replace("× ", "");
+        String genus = withoutHybridSign.split(" ")[0];
+        return Stream.of(scientificName, withoutHybridSign, genus)
+                .distinct()
+                .map(this::searchSpecies)
+                .flatMap(Optional::stream)
+                .findFirst()
+                .orElseThrow(() -> new NoSuchElementException("No species found for: " + scientificName));
     }
 
     public PlantSpecies findPlant(String name) {
+        return searchSpecies(name)
+                .orElseThrow(() -> new NoSuchElementException("No species found for: " + name));
+    }
+
+    private Optional<PlantSpecies> searchSpecies(String name) {
         PerenualSpeciesList list = call(() -> perenual.search(name));
         if (list.data() == null || list.data().isEmpty()) {
-            throw new NoSuchElementException("No species found for: " + name);
+            return Optional.empty();
         }
-        PerenualSpeciesDetails details = call(() -> perenual.details(list.data().get(0).id()));
-        return toPlantSpecies(details);
+        int speciesId = list.data().getFirst().id();
+        if (speciesId >= FIRST_UNSUPPORTED_SPECIES_ID) {
+            // Asking for the details would only be answered with 429
+            throw new UnsupportedPlantException(name);
+        }
+        PerenualSpeciesDetails details = call(() -> perenual.details(speciesId));
+        return Optional.of(toPlantSpecies(details));
     }
 
-    public void addPlantToCollection(UUID userId, PlantSpecies plantSpecies) {
-        throw new UnsupportedOperationException("Persistence is not implemented yet");
+    @Transactional
+    public UserPlant addPlantToCollection(UUID userId, PlantSpecies plantSpecies) {
+        UserEntity owner = users.findByIdOptional(userId)
+                .orElseThrow(() -> new NoSuchElementException("User not found: " + userId));
+
+        PlantSpeciesEntity speciesEntity = species.findByPerenualSpeciesId(plantSpecies.perenualSpeciesId())
+                // Create species in DB if it doesn't exist
+                .orElseGet(() -> {
+                    PlantSpeciesEntity created = toEntity(plantSpecies);
+                    species.persist(created);
+                    return created;
+                });
+
+        // Create entry in ownership DB that links the plant species to the user
+        PlantOwnershipEntity ownership = new PlantOwnershipEntity();
+        ownership.setOwner(owner);
+        ownership.setPlantSpecies(speciesEntity);
+        ownership.setDrynessCounter(0);
+        ownerships.persist(ownership);
+        return toUserPlant(ownership);
     }
 
-    public void addPlantToCollection(UUID userId, byte[] image) {
-        addPlantToCollection(userId, identifyPlant(image));
+    /* Add plant to user's collection from an image of the plant */
+    @Transactional
+    public UserPlant addPlantToCollection(UUID userId, byte[] image) {
+        return addPlantToCollection(userId, identifyPlant(image));
     }
 
-    public ArrayList<PlantSpecies> listPlants(UUID userId) {
-        return new ArrayList<>();
+    /* List all plants a user owns */
+    @Transactional
+    public ArrayList<UserPlant> listPlants(UUID userId) {
+        ArrayList<UserPlant> result = new ArrayList<>();
+        for (PlantOwnershipEntity ownership : ownerships.findByOwnerId(userId)) {
+            result.add(toUserPlant(ownership));
+        }
+        return result;
     }
 
+    /* Get the plant's status */
+    @Transactional
     public PlantStatus getPlantStatus(UUID plantOwnershipId) {
-        throw new UnsupportedOperationException("Persistence is not implemented yet");
+        PlantOwnershipEntity ownership = ownerships.findByIdOptional(plantOwnershipId)
+                .orElseThrow(() -> new NoSuchElementException("Plant ownership not found: " + plantOwnershipId));
+
+        PlantSpeciesEntity plant = ownership.getPlantSpecies();
+        int intervalDays = Math.max(1, toDays(plant.getWateringInterval(), plant.getWateringIntervalUnit()));
+        int dryDays = ownership.getDrynessCounter();
+        double ratio = (double) dryDays / intervalDays;
+
+        PlantCondition condition;
+        String message;
+        String nextSteps;
+        if (ratio <= 0.5) {
+            condition = PlantCondition.EXCELLENT;
+            message = "Plant is well watered";
+            nextSteps = "No action needed";
+        } else if (ratio <= 0.9) {
+            condition = PlantCondition.GOOD;
+            message = "Plant is doing fine";
+            nextSteps = "Water within " + (intervalDays - dryDays) + " days";
+        } else if (ratio <= 1.1) {
+            condition = PlantCondition.FAIR;
+            message = "Plant needs water now";
+            nextSteps = "Water today";
+        } else if (ratio <= 1.5) {
+            condition = PlantCondition.BAD;
+            message = "Plant is drying out";
+            nextSteps = "Water immediately";
+        } else {
+            condition = PlantCondition.CRITICAL;
+            message = "Plant is severely dried out";
+            nextSteps = "Water immediately and check for damage";
+        }
+
+        return new PlantStatus(
+                UUID.randomUUID(),
+                "Dry for " + dryDays + " days, watering interval " + intervalDays + " days",
+                plant.getId(),
+                message,
+                nextSteps,
+                condition);
+    }
+
+    private static int toDays(int interval, WateringIntervalUnit unit) {
+        return switch (unit) {
+            case HOUR -> Math.max(1, interval / 24);
+            case DAY -> interval;
+            case WEEK -> interval * 7;
+            case MONTH -> interval * 30;
+        };
+    }
+
+    private static PlantSpeciesEntity toEntity(PlantSpecies s) {
+        PlantSpeciesEntity e = new PlantSpeciesEntity();
+        e.setPerenualSpeciesId(s.perenualSpeciesId());
+        e.setCommonName(s.commonName());
+        e.setScientificName(s.scientificName());
+        e.setWateringInterval(s.wateringInterval());
+        e.setWateringIntervalUnit(WateringIntervalUnit.valueOf(s.wateringIntervalUnit().toUpperCase()));
+        e.setIndoor(Boolean.TRUE.equals(s.indoor()));
+        return e;
+    }
+
+    private static UserPlant toUserPlant(PlantOwnershipEntity ownership) {
+        PlantSpeciesEntity e = ownership.getPlantSpecies();
+        return new UserPlant(
+                e.getId(),
+                e.getPerenualSpeciesId(),
+                e.getCommonName(),
+                e.getScientificName(),
+                e.getWateringInterval(),
+                e.getWateringIntervalUnit().name(),
+                e.isIndoor(),
+                ownership.getId(),
+                ownership.getOwner().getId(),
+                ownership.getDrynessCounter());
     }
 
     private static PlantSpecies toPlantSpecies(PerenualSpeciesDetails d) {
@@ -99,22 +241,24 @@ public class PlantService {
         };
     }
 
+    /* Parse watering unit from Perenual API response */
     private static String wateringUnit(PerenualSpeciesDetails d) {
         var benchmark = d.wateringBenchmark();
         if (benchmark != null && benchmark.unit() != null) {
             String unit = benchmark.unit().toLowerCase();
-            if (unit.startsWith("week")) return "WEEK";
-            if (unit.startsWith("month")) return "MONTH";
-            if (unit.startsWith("hour")) return "HOUR";
+            if (unit.startsWith("week")) return "week";
+            if (unit.startsWith("month")) return "month";
+            if (unit.startsWith("hour")) return "hour";
         }
         return "DAY";
     }
 
+    /* Call HTTP request */
     private static <T> T call(java.util.function.Supplier<T> request) {
         try {
             return request.get();
         } catch (WebApplicationException e) {
-            throw new IllegalStateException("External API error: HTTP " + e.getResponse().getStatus(), e);
+            throw new ExternalApiException(e.getResponse().getStatus(), e);
         }
     }
 }

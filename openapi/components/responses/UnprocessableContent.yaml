@@ -1,0 +1,5 @@
+description: Plant is not supported
+content:
+  application/problem+json:
+    schema:
+      $ref: '../schemas/Problem.yaml'

@@ -1,69 +1,98 @@
 package si.uni.lj.fri.plantcare.api;
 
-import si.uni.lj.fri.plantcare.model.AddPlantRequest;
-import si.uni.lj.fri.plantcare.model.Plant;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.HttpHeaders;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.ServerErrorException;
+import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import si.uni.lj.fri.plantcare.model.PlantStatus;
+import si.uni.lj.fri.plantcare.model.PlantStatus1;
+import si.uni.lj.fri.plantcare.model.UserPlant;
+import si.uni.lj.fri.plantcare.services.PlantService;
 
 import java.io.File;
-import java.util.Arrays;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.util.List;
+import java.util.Locale;
+import java.util.NoSuchElementException;
 import java.util.UUID;
 
 public class PlantsResource implements PlantsApi {
+    @Inject
+    PlantService plantService;
+
+    @Inject
+    @ConfigProperty(name = "plantcare.user-id", defaultValue = "00000000-0000-0000-0000-000000000001")
+    UUID userId;
+
+    @Context
+    HttpHeaders headers;
+
     @Override
-    public Plant addPlant(AddPlantRequest addPlantRequest) {
-        return new Plant(
-                UUID.fromString("b17ff5c0-8a10-41a6-bddc-0391aa88c866"),
-                "Solanum lycopersicum",
-                2,
-                false
-        );
+    public UserPlant addPlant(File body) {
+        MediaType type = headers.getMediaType();
+        if (type == null || !"image".equalsIgnoreCase(type.getType())) {
+            throw new ServerErrorException(Response.Status.NOT_IMPLEMENTED);
+        }
+        try {
+            return toModel(plantService.addPlantToCollection(userId, Files.readAllBytes(body.toPath())));
+        } catch (NoSuchElementException e) {
+            org.jboss.logging.Logger.getLogger(PlantsResource.class).warn(e.getMessage());
+            throw new BadRequestException(e.getMessage(), e);
+        } catch (IOException e) {
+            org.jboss.logging.Logger.getLogger(PlantsResource.class).warn(e.getMessage());
+            throw new UncheckedIOException(e);
+        }
     }
 
     @Override
     public PlantStatus fetchPlantStatus(UUID plantId) {
-        return new PlantStatus(
-                UUID.fromString("90f2c2d7-a8eb-4203-bc81-c340fabcfd71"),
-                "Rastlina kaže znake dehidracje",
-                UUID.fromString("b17ff5c0-8a10-41a6-bddc-0391aa88c866"),
-                "Zalijte svojo rastlino",
-                PlantStatus.ConditionEnum.CRITICAL
-        );
+        try {
+            return toModel(plantService.getPlantStatus(plantId));
+        } catch (NoSuchElementException e) {
+            throw new NotFoundException(e.getMessage(), e);
+        }
     }
 
     @Override
-    public List<Plant> listPlants() {
-        return Arrays.asList(
-                new Plant(
-                        UUID.fromString("b17ff5c0-8a10-41a6-bddc-0391aa88c866"),
-                        "Solanum lycopersicum",
-                        2,
-                        false
-                ),
-                new Plant(
-                        UUID.fromString("c1a75390-8aed-4098-a04e-f08b15634825"),
-                        "Helianthus annuus",
-                        1,
-                        false
-                ),
-                new Plant(
-                        UUID.fromString("2a4280b7-beb1-4472-b822-da3385913eaf"),
-                        "Lavandula angustifolia",
-                        4,
-                        true
-                )
-        );
+    public List<UserPlant> listPlants() {
+        return plantService.listPlants(userId).stream()
+                .map(PlantsResource::toModel)
+                .toList();
     }
 
     @Override
+    public PlantStatus1 requestPlantCheckup(File body) {
+        throw new ServerErrorException(Response.Status.NOT_IMPLEMENTED);
+    }
 
-    public PlantStatus requestPlantCheckup(File body) {
+    private static UserPlant toModel(si.uni.lj.fri.plantcare.services.UserPlant plant) {
+        return new UserPlant(
+                plant.id(),
+                plant.perenualSpeciesId(),
+                plant.wateringInterval(),
+                UserPlant.WateringIntervalUnitEnum.fromValue(plant.wateringIntervalUnit().toLowerCase(Locale.ROOT)),
+                plant.scientificName(),
+                plant.indoor(),
+                plant.ownershipId(),
+                plant.ownerId(),
+                plant.drynessCounter()
+        ).commonName(plant.commonName());
+    }
+
+    private static PlantStatus toModel(si.uni.lj.fri.plantcare.services.PlantStatus status) {
         return new PlantStatus(
-                UUID.fromString("90f2c2d7-a8eb-4203-bc81-c340fabcfd71"),
-                "Rastlina kaže znake dehidracje",
-                UUID.fromString("b17ff5c0-8a10-41a6-bddc-0391aa88c866"),
-                "Zalijte svojo rastlino",
-                PlantStatus.ConditionEnum.CRITICAL
-        );
+                status.statusId(),
+                status.description(),
+                status.nextSteps(),
+                PlantStatus.ConditionEnum.valueOf(status.plantCondition().name())
+        ).plantSpeciesId(status.plantSpeciesId())
+                .message(status.message());
     }
 }

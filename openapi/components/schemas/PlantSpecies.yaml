@@ -1,0 +1,16 @@
+type: object
+title: PlantSpecies
+required: [id, perenualSpeciesId, wateringInterval, wateringIntervalUnit, scientificName, indoor]
+properties:
+  id: {type: string, format: uuid}
+  perenualSpeciesId: {type: integer}
+  wateringInterval: {type: integer}
+  wateringIntervalUnit:
+      type: string
+      enum: [hour, day, week, month]
+  commonName:
+    $ref: 'PlantCommonName.yaml'
+  scientificName:
+    $ref: 'PlantScientificName.yaml'
+  dryness: {type: integer}
+  indoor: {type: boolean}

@@ -5,7 +5,7 @@ properties:
   # identifier for status request
   id: {type: string, format: uuid}
   description: {type: string}
-  plantId: {type: string, format: uuid}
+  plantSpeciesId: {type: string, format: uuid}
   message: {type: string}
   nextSteps: {type: string}
   condition:
