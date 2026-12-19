@@ -1,13 +1,6 @@
 package si.uni.lj.fri.plantcare.persistence;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.util.UUID;
 
@@ -18,6 +11,7 @@ public class PlantSpeciesEntity {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    /* Species ID in the perenual API */
     @Column(nullable = false, name = "perenual_species_id")
     private Integer perenualSpeciesId;
 
@@ -27,7 +21,7 @@ public class PlantSpeciesEntity {
     @Column(nullable = false, name = "scientific_name", length = 255)
     private String scientificName;
 
-    @Column(nullable = false, name = "watering_interval")
+    @Column(nullable = false, name= "watering_interval")
     private Integer wateringInterval;
 
     @Enumerated(EnumType.STRING)
