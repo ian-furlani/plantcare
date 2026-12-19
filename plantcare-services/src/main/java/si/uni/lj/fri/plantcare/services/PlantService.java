@@ -14,6 +14,7 @@ import si.uni.lj.fri.plantcare.persistence.UserRepository;
 import si.uni.lj.fri.plantcare.persistence.WateringIntervalUnit;
 import si.uni.lj.fri.plantcare.services.external.PerenualSpeciesDetails;
 import si.uni.lj.fri.plantcare.services.external.PerenualSpeciesList;
+import si.uni.lj.fri.plantcare.services.external.PlantNetDiseaseResponse;
 import si.uni.lj.fri.plantcare.services.external.PlantNetIdentifyResponse;
 
 import java.util.ArrayList;
@@ -30,6 +31,9 @@ public class PlantService {
     private static final int DEFAULT_INTERVAL_DAYS = 7;
     /* Our Perenual API key has no access to species with this id or higher */
     private static final int FIRST_UNSUPPORTED_SPECIES_ID = 3000;
+    /* Disease confidence below which we do not report a disease, and above which we treat it as certain */
+    private static final double DISEASE_MIN_SCORE = 0.5;
+    private static final double DISEASE_CERTAIN_SCORE = 0.9;
 
     @Inject
     @RestClient
@@ -49,7 +53,7 @@ public class PlantService {
     PlantOwnershipRepository ownerships;
 
     public PlantSpecies identifyPlant(byte[] image) {
-        PlantNetIdentifyResponse response = call(() -> plantNet.identify(image));
+        PlantNetIdentifyResponse response = callPlantNet(() -> plantNet.identify(image), "Plant could not be identified");
         if (response.results() == null || response.results().isEmpty()) {
             throw new NoSuchElementException("Plant could not be identified");
         }
@@ -64,6 +68,30 @@ public class PlantService {
                 .flatMap(Optional::stream)
                 .findFirst()
                 .orElseThrow(() -> new NoSuchElementException("No species found for: " + scientificName));
+    }
+
+    /* Check the plant's health from an image of it. PlantNet only returns the most probable diseases, not severity. */
+    public PlantStatus checkupPlant(byte[] image) {
+        PlantNetDiseaseResponse response = callPlantNet(() -> plantNet.identifyDisease(image),
+                "No plant could be recognised in the image");
+        if (response.results() == null || response.results().isEmpty()) {
+            return new PlantStatus(UUID.randomUUID(), "No disease was identified", null,
+                    "Plant looks healthy", "No action needed", PlantCondition.GOOD);
+        }
+        PlantNetDiseaseResponse.Result top = response.results().getFirst();
+        String disease = top.description() == null ? top.name() : top.description();
+        long percent = Math.round(top.score() * 100);
+        if (top.score() < DISEASE_MIN_SCORE) {
+            return new PlantStatus(UUID.randomUUID(),
+                    "Most similar disease: " + disease + " (" + percent + "% confidence), too low to be sure",
+                    null, "No disease identified with enough confidence", "Check the plant again in a few days",
+                    PlantCondition.GOOD);
+        }
+        return new PlantStatus(UUID.randomUUID(),
+                "Most probable disease: " + disease + " (EPPO code " + top.name() + ", " + percent + "% confidence)",
+                null, "Plant is probably affected by " + disease,
+                "Isolate the plant, remove the affected parts and treat it against " + disease,
+                top.score() >= DISEASE_CERTAIN_SCORE ? PlantCondition.CRITICAL : PlantCondition.BAD);
     }
 
     public PlantSpecies findPlant(String name) {
@@ -251,6 +279,21 @@ public class PlantService {
             if (unit.startsWith("hour")) return "hour";
         }
         return "DAY";
+    }
+
+    /* Call PlantNet, which answers 404 when it finds nothing in the image and 400 when the image is invalid */
+    private static <T> T callPlantNet(java.util.function.Supplier<T> request, String notFoundMessage) {
+        try {
+            return call(request);
+        } catch (ExternalApiException e) {
+            if (e.status() == 404) {
+                throw new NoSuchElementException(notFoundMessage);
+            }
+            if (e.status() == 400) {
+                throw new NoSuchElementException("The image could not be processed");
+            }
+            throw e;
+        }
     }
 
     /* Call HTTP request */
