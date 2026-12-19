@@ -28,3 +28,7 @@ post:
       $ref: '../components/responses/InternalError.yaml'
     '501':
       $ref: '../components/responses/NotImplemented.yaml'
+    '502':
+      $ref: '../components/responses/BadGateway.yaml'
+    '503':
+      $ref: '../components/responses/ServiceUnavailable.yaml'

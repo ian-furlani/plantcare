@@ -69,7 +69,13 @@ public class PlantsResource implements PlantsApi {
 
     @Override
     public PlantStatus1 requestPlantCheckup(File body) {
-        throw new ServerErrorException(Response.Status.NOT_IMPLEMENTED);
+        try {
+            return toCheckupModel(plantService.checkupPlant(Files.readAllBytes(body.toPath())));
+        } catch (NoSuchElementException e) {
+            throw new BadRequestException(e.getMessage(), e);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static UserPlant toModel(si.uni.lj.fri.plantcare.services.UserPlant plant) {
@@ -84,6 +90,16 @@ public class PlantsResource implements PlantsApi {
                 plant.ownerId(),
                 plant.drynessCounter()
         ).commonName(plant.commonName());
+    }
+
+    private static PlantStatus1 toCheckupModel(si.uni.lj.fri.plantcare.services.PlantStatus status) {
+        return new PlantStatus1(
+                status.statusId(),
+                status.description(),
+                status.nextSteps(),
+                PlantStatus1.ConditionEnum.valueOf(status.plantCondition().name())
+        ).plantSpeciesId(status.plantSpeciesId())
+                .message(status.message());
     }
 
     private static PlantStatus toModel(si.uni.lj.fri.plantcare.services.PlantStatus status) {
