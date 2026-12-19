@@ -15,6 +15,8 @@ get:
       $ref: '../components/responses/Forbidden.yaml'
     '400':
       $ref: '../components/responses/BadRequest.yaml'
+    '500':
+      $ref: '../components/responses/InternalError.yaml'
 post:
   tags: [plants]
   operationId: addPlant
@@ -22,14 +24,19 @@ post:
   requestBody:
     required: true
     content:
+      image/jpeg:
+        schema:
+          type: string
+          format: binary
+      image/png:
+        schema:
+          type: string
+          format: binary
       application/json:
         schema:
           oneOf:
             - $ref: '../components/schemas/PlantCommonName.yaml'
             - $ref: '../components/schemas/PlantScientificName.yaml'
-      # Image upload
-      image/jpeg: {}
-      image/png: {}
   responses:
     '201':
       description: Plant created
@@ -40,7 +47,7 @@ post:
       content:
         application/json:
           schema:
-            $ref: '../components/schemas/Plant.yaml'
+            $ref: '../components/schemas/UserPlant.yaml'
     '401':
       $ref: '../components/responses/Unauthorized.yaml'
     # User is authenticated but does not have access to the resource
@@ -48,3 +55,15 @@ post:
       $ref: '../components/responses/Forbidden.yaml'
     '400':
       $ref: '../components/responses/BadRequest.yaml'
+    '415':
+      $ref: '../components/responses/UnsupportedMediaType.yaml'
+    '422':
+      $ref: '../components/responses/UnprocessableContent.yaml'
+    '500':
+      $ref: '../components/responses/InternalError.yaml'
+    '501':
+      $ref: '../components/responses/NotImplemented.yaml'
+    '502':
+      $ref: '../components/responses/BadGateway.yaml'
+    '503':
+      $ref: '../components/responses/ServiceUnavailable.yaml'

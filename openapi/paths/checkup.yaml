@@ -22,3 +22,9 @@ post:
             $ref: '../components/schemas/PlantStatus.yaml'
     '400':
       $ref: '../components/responses/BadRequest.yaml'
+    '415':
+      $ref: '../components/responses/UnsupportedMediaType.yaml'
+    '500':
+      $ref: '../components/responses/InternalError.yaml'
+    '501':
+      $ref: '../components/responses/NotImplemented.yaml'

@@ -8,6 +8,7 @@ import java.util.UUID;
 @Table(name = "plant_species")
 public class PlantSpeciesEntity {
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     /* Species ID in the perenual API */
@@ -29,4 +30,56 @@ public class PlantSpeciesEntity {
 
     @Column(nullable = false, name = "indoor")
     private boolean indoor;
+
+    public UUID getId() {
+        return id;
+    }
+
+    public Integer getPerenualSpeciesId() {
+        return perenualSpeciesId;
+    }
+
+    public void setPerenualSpeciesId(Integer perenualSpeciesId) {
+        this.perenualSpeciesId = perenualSpeciesId;
+    }
+
+    public String getCommonName() {
+        return commonName;
+    }
+
+    public void setCommonName(String commonName) {
+        this.commonName = commonName;
+    }
+
+    public String getScientificName() {
+        return scientificName;
+    }
+
+    public void setScientificName(String scientificName) {
+        this.scientificName = scientificName;
+    }
+
+    public Integer getWateringInterval() {
+        return wateringInterval;
+    }
+
+    public void setWateringInterval(Integer wateringInterval) {
+        this.wateringInterval = wateringInterval;
+    }
+
+    public WateringIntervalUnit getWateringIntervalUnit() {
+        return wateringIntervalUnit;
+    }
+
+    public void setWateringIntervalUnit(WateringIntervalUnit wateringIntervalUnit) {
+        this.wateringIntervalUnit = wateringIntervalUnit;
+    }
+
+    public boolean isIndoor() {
+        return indoor;
+    }
+
+    public void setIndoor(boolean indoor) {
+        this.indoor = indoor;
+    }
 }
