@@ -58,7 +58,7 @@ public class PlantService {
         boolean found = ownerships.deleteById(plantId);
 
         if (!found) {
-            throw new NotFoundException(plantId.toString());
+            throw new NoSuchElementException("Plant could not be deleted.");
         }
     }
 
