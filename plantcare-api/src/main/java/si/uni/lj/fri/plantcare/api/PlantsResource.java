@@ -52,6 +52,17 @@ public class PlantsResource implements PlantsApi {
     }
 
     @Override
+    public void deletePlant(UUID plantId) {
+        try {
+            plantService.deletePlant(plantId);
+        }
+        catch (NoSuchElementException e) {
+            org.jboss.logging.Logger.getLogger(PlantsResource.class).warn(e.getMessage());
+            throw new NotFoundException(e.getMessage(), e);
+        }
+    }
+
+    @Override
     public PlantStatus fetchPlantStatus(UUID plantId) {
         try {
             return toModel(plantService.getPlantStatus(plantId));
