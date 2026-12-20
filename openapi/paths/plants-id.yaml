@@ -29,3 +29,20 @@ get:
       $ref: '../components/responses/BadRequest.yaml'
     '500':
       $ref: '../components/responses/InternalError.yaml'
+delete:
+  tags: [plants]
+  operationId: deletePlant
+  summary: Delete a plant from the user's collection by ID
+  responses:
+    '204':
+      description: Plant deleted successfully
+    '404':
+      $ref: '../components/responses/NotFound.yaml'
+    '401':
+      $ref: '../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../components/responses/Forbidden.yaml'
+    '400':
+      $ref: '../components/responses/BadRequest.yaml'
+    '500':
+      $ref: '../components/responses/InternalError.yaml'

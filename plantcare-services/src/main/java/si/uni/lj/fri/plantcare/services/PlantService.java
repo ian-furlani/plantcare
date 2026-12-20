@@ -3,6 +3,7 @@ package si.uni.lj.fri.plantcare.services;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.WebApplicationException;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import si.uni.lj.fri.plantcare.persistence.PlantOwnershipEntity;
@@ -51,6 +52,15 @@ public class PlantService {
 
     @Inject
     PlantOwnershipRepository ownerships;
+
+    @Transactional
+    public void deletePlant(UUID plantId) {
+        boolean found = ownerships.deleteById(plantId);
+
+        if (!found) {
+            throw new NoSuchElementException("Plant could not be deleted.");
+        }
+    }
 
     public PlantSpecies identifyPlant(byte[] image) {
         PlantNetIdentifyResponse response = callPlantNet(() -> plantNet.identify(image), "Plant could not be identified");
