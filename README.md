@@ -1,11 +1,11 @@
 # plantcare
 
 # Microservices
-- Main: (this) <https://github.com/ian-furlani/plantcare> - ian-furlani
-- Reminders: <https://github.com/ian-furlani/plantcare-reminders> - Jakob Psenicnik
-- Chatbot: <https://github.com/ian-furlani/plantcare-chatbot> - naoKitic
-- Weather: <https://github.com/ian-furlani/plantcare-weather> - Jakob Psenicnik
-- UI: <https://github.com/ian-furlani/plantcare-ui>
+- Core: (this) <https://github.com/ian-furlani/plantcare> - Ian Furlani (@ian-furlani)
+- Reminders: <https://github.com/ian-furlani/plantcare-reminders> - Jakob Pšeničnik (@jakob115)
+- Chatbot: <https://github.com/ian-furlani/plantcare-chatbot> - Nao Kitič (@naoKitic)
+- Weather: <https://github.com/ian-furlani/plantcare-weather> - Jakob Pšeničnik (@jakob115)
+- UI: <https://github.com/ian-furlani/plantcare-ui> - Claude Sonnet 5.5
 
 
 This project uses Quarkus, the Supersonic Subatomic Java Framework.
