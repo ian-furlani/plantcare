@@ -1,10 +1,10 @@
 # plantcare
 
 # Microservices
-- Core: (this) <https://github.com/ian-furlani/plantcare> - Ian Furlani (@ian-furlani)
-- Reminders: <https://github.com/ian-furlani/plantcare-reminders> - Jakob Pšeničnik (@jakob115)
-- Chatbot: <https://github.com/ian-furlani/plantcare-chatbot> - Nao Kitič (@naoKitic)
-- Weather: <https://github.com/ian-furlani/plantcare-weather> - Jakob Pšeničnik (@jakob115)
+- Core: (this) <https://github.com/ian-furlani/plantcare> - Ian Furlani ([@ian-furlani](https://github.com/ian-furlani))
+- Reminders: <https://github.com/ian-furlani/plantcare-reminders> - Jakob Pšeničnik ([@jakob115](https://github.com/jakob115))
+- Chatbot: <https://github.com/ian-furlani/plantcare-chatbot> - Nao Kitič ([@naoKitic](https://github.com/naoKitic))
+- Weather: <https://github.com/ian-furlani/plantcare-weather> - Jakob Pšeničnik ([@jakob115](https://github.com/jakob115))
 - UI: <https://github.com/ian-furlani/plantcare-ui> - Claude Sonnet 5.5
 
 
