@@ -1,4 +1,4 @@
-package si.uni.lj.fri.plantcare.persistence;
+package si.uni.lj.fri.plantcare.persistence.model;
 
 public enum WateringIntervalUnit {
     HOUR,

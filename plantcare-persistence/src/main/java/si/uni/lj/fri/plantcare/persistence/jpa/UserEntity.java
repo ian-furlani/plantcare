@@ -1,4 +1,4 @@
-package si.uni.lj.fri.plantcare.persistence;
+package si.uni.lj.fri.plantcare.persistence.jpa;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import si.uni.lj.fri.plantcare.persistence.model.User;
 
 import java.util.UUID;
 
@@ -23,11 +24,17 @@ public class UserEntity {
         return id;
     }
 
-    public String getUsername() {
-        return username;
+    static UserEntity fromDomain(User user) {
+        UserEntity entity = new UserEntity();
+        entity.map(user);
+        return entity;
     }
 
-    public void setUsername(String username) {
-        this.username = username;
+    void map(User user) {
+        username = user.username();
+    }
+
+    User toDomain() {
+        return new User(id, username);
     }
 }

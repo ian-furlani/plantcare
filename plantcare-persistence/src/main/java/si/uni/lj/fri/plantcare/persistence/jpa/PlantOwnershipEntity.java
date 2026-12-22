@@ -1,4 +1,4 @@
-package si.uni.lj.fri.plantcare.persistence;
+package si.uni.lj.fri.plantcare.persistence.jpa;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import si.uni.lj.fri.plantcare.persistence.model.PlantOwnership;
 
 import java.util.UUID;
 
@@ -29,31 +30,19 @@ public class PlantOwnershipEntity {
     @Column(name = "dryness_counter", nullable = false)
     private Integer drynessCounter = 0;
 
-    public UUID getId() {
-        return id;
+    static PlantOwnershipEntity fromDomain(PlantOwnership ownership, PlantSpeciesEntity species, UserEntity owner) {
+        PlantOwnershipEntity entity = new PlantOwnershipEntity();
+        entity.map(ownership);
+        entity.plantSpecies = species;
+        entity.owner = owner;
+        return entity;
     }
 
-    public PlantSpeciesEntity getPlantSpecies() {
-        return plantSpecies;
+    void map(PlantOwnership ownership) {
+        drynessCounter = ownership.drynessCounter();
     }
 
-    public void setPlantSpecies(PlantSpeciesEntity plantSpecies) {
-        this.plantSpecies = plantSpecies;
-    }
-
-    public UserEntity getOwner() {
-        return owner;
-    }
-
-    public void setOwner(UserEntity owner) {
-        this.owner = owner;
-    }
-
-    public Integer getDrynessCounter() {
-        return drynessCounter;
-    }
-
-    public void setDrynessCounter(Integer drynessCounter) {
-        this.drynessCounter = drynessCounter;
+    PlantOwnership toDomain() {
+        return new PlantOwnership(id, plantSpecies.toDomain(), owner.getId(), drynessCounter);
     }
 }
