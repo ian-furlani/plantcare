@@ -1,4 +1,4 @@
-package si.uni.lj.fri.plantcare.services;
+package si.uni.lj.fri.plantcare.persistence.model;
 
 import java.util.UUID;
 
@@ -8,5 +8,5 @@ public record PlantSpecies(
         String commonName,
         String scientificName,
         Integer wateringInterval,
-        String wateringIntervalUnit,
-        Boolean indoor) { }
+        WateringIntervalUnit wateringIntervalUnit,
+        boolean indoor) { }
