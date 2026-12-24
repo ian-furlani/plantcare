@@ -40,6 +40,7 @@ public class PlantSpeciesEntity {
     }
 
     void map(PlantSpecies species) {
+        id = species.id();
         perenualSpeciesId = species.perenualSpeciesId();
         commonName = species.commonName();
         scientificName = species.scientificName();
