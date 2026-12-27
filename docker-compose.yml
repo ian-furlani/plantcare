@@ -118,6 +118,8 @@ services:
     environment:
       KC_HOSTNAME: http://localhost:8180
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
     ports: [ "8180:8080" ]
     volumes:
       - ../plantcare-chatbot/plantcare-chatbot-api/src/main/resources/keycloak/plantcare-realm.json:/opt/keycloak/data/import/plantcare-realm-realm.json:ro
