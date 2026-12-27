@@ -20,6 +20,9 @@ public class UserEntity {
     @Column(nullable = false, unique = true)
     private String username;
 
+    @Column(nullable = false)
+    private String email;
+
     public UUID getId() {
         return id;
     }
@@ -32,9 +35,10 @@ public class UserEntity {
 
     void map(User user) {
         username = user.username();
+        email = user.email();
     }
 
     User toDomain() {
-        return new User(id, username);
+        return new User(id, username, email);
     }
 }

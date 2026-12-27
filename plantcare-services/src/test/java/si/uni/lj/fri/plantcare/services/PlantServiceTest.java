@@ -270,7 +270,7 @@ public class PlantServiceTest {
     }
 
     private void mockUser() {
-        when(users.getById(userId)).thenReturn(Optional.of(new User(userId, "dev")));
+        when(users.getById(userId)).thenReturn(Optional.of(new User(userId, "dev", "dev@example.com")));
     }
 
     private void mockOwnership(PlantSpecies plant, int dryDays) {
