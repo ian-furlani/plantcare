@@ -1,6 +1,7 @@
 package si.uni.lj.fri.plantcare.services;
 
 import io.quarkus.logging.Log;
+import io.quarkus.runtime.LaunchMode;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -31,17 +32,17 @@ public class PlantHealthCheck {
     @Inject
     PlantService plantService;
 
-    private static final int NOTIFICATION_DRYNESS_THRESHOLD = 3;
+    private static final int NOTIFICATION_DRYNESS_THRESHOLD = LaunchMode.current() == LaunchMode.DEVELOPMENT ? 7: 3;
 
     /* Checks all owned plants (plantOwnership entities) for those that have a sign of drought */
     @Scheduled(every="${plantcare.check.every:P1D}")
     public void check_all() {
         List<PlantOwnership> allOwnerships = plantOwnershipDao.getAll();
 
-        Log.infof("Checking %d ownerships", allOwnerships.size());
+        Log.infof("Checking %d ownerships with dryness threshold %d", allOwnerships.size(), NOTIFICATION_DRYNESS_THRESHOLD);
 
         for (PlantOwnership plantOwnership : allOwnerships) {
-            if (plantOwnership.drynessCounter() < NOTIFICATION_DRYNESS_THRESHOLD) {
+            if (plantOwnership.drynessCounter() <= NOTIFICATION_DRYNESS_THRESHOLD) {
                 User owner = userDao.getById(plantOwnership.ownerId()).orElseThrow(() -> new IllegalStateException("User with id " + plantOwnership.id() + " does not exist"));
                 PlantSpecies plantSpecies = plantOwnership.plantSpecies();
                 PlantStatus plantStatus = plantService.getPlantStatus(plantOwnership.id());

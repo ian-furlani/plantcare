@@ -10,7 +10,7 @@ import java.util.UUID;
 
 @RegisterForReflection
 public class ReminderMessage {
-    public UUID messageId;
+    public UUID id;
     public UUID userId;
     public UUID plantOwnershipId;
     public String header;
@@ -30,7 +30,7 @@ public class ReminderMessage {
     }
 
     public void setMessageId(UUID messageId) {
-        this.messageId = messageId;
+        this.id = messageId;
     }
 
     // JSON of message
