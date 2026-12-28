@@ -19,6 +19,7 @@ import si.uni.lj.fri.plantcare.services.external.PlantNetDiseaseResponse;
 import si.uni.lj.fri.plantcare.services.external.PlantNetIdentifyResponse;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
@@ -85,7 +86,7 @@ public class PlantService {
         PlantNetDiseaseResponse response = callPlantNet(() -> plantNet.identifyDisease(image),
                 "No plant could be recognised in the image");
         if (response.results() == null || response.results().isEmpty()) {
-            return new PlantStatus(UUID.randomUUID(), "No disease was identified", null,
+            return new PlantStatus(UUID.randomUUID(), "No disease was identified", null, null,
                     "Plant looks healthy", "No action needed", PlantCondition.GOOD);
         }
         PlantNetDiseaseResponse.Result top = response.results().getFirst();
@@ -94,12 +95,12 @@ public class PlantService {
         if (top.score() < DISEASE_MIN_SCORE) {
             return new PlantStatus(UUID.randomUUID(),
                     "Most similar disease: " + disease + " (" + percent + "% confidence), too low to be sure",
-                    null, "No disease identified with enough confidence", "Check the plant again in a few days",
+                    null, null, "No disease identified with enough confidence", "Check the plant again in a few days",
                     PlantCondition.GOOD);
         }
         return new PlantStatus(UUID.randomUUID(),
                 "Most probable disease: " + disease + " (EPPO code " + top.name() + ", " + percent + "% confidence)",
-                null, "Plant is probably affected by " + disease,
+                null, null, "Plant is probably affected by " + disease,
                 "Isolate the plant, remove the affected parts and treat it against " + disease,
                 top.score() >= DISEASE_CERTAIN_SCORE ? PlantCondition.CRITICAL : PlantCondition.BAD);
     }
@@ -153,6 +154,24 @@ public class PlantService {
         return result;
     }
 
+    /* Get a single plant from a user's collection */
+    @Transactional
+    public UserPlant getPlant(UUID plantOwnershipId) {
+        return ownerships.getById(plantOwnershipId)
+                .map(PlantService::toUserPlant)
+                .orElseThrow(() -> new NoSuchElementException("Plant ownership not found: " + plantOwnershipId));
+    }
+
+    /* List all plant species stored in our DB */
+    public List<PlantSpecies> listSpecies() {
+        return species.getAll();
+    }
+
+    public PlantSpecies getSpecies(UUID speciesId) {
+        return species.getById(speciesId)
+                .orElseThrow(() -> new NoSuchElementException("Plant species not found: " + speciesId));
+    }
+
     /* Get the plant's status */
     @Transactional
     public PlantStatus getPlantStatus(UUID plantOwnershipId) {
@@ -192,6 +211,7 @@ public class PlantService {
         return new PlantStatus(
                 UUID.randomUUID(),
                 "Dry for " + dryDays + " days, watering interval " + intervalDays + " days",
+                ownership.id(),
                 plant.id(),
                 message,
                 nextSteps,

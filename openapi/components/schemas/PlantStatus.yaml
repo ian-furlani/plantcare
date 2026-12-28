@@ -1,10 +1,11 @@
 type: object
 title: PlantStatus
-required: [id, plantId, description, condition, nextSteps]
+required: [id, description, condition, nextSteps]
 properties:
   # identifier for status request
   id: {type: string, format: uuid}
   description: {type: string}
+  plantOwnershipId: {type: string, format: uuid}
   plantSpeciesId: {type: string, format: uuid}
   message: {type: string}
   nextSteps: {type: string}

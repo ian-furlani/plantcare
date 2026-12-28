@@ -9,9 +9,9 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.ServerErrorException;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import si.uni.lj.fri.plantcare.model.PlantOwnership;
+import si.uni.lj.fri.plantcare.model.PlantSpecies;
 import si.uni.lj.fri.plantcare.model.PlantStatus;
-import si.uni.lj.fri.plantcare.model.PlantStatus1;
-import si.uni.lj.fri.plantcare.model.UserPlant;
 import si.uni.lj.fri.plantcare.services.PlantService;
 
 import java.io.File;
@@ -35,7 +35,7 @@ public class PlantsResource implements PlantsApi {
     HttpHeaders headers;
 
     @Override
-    public UserPlant addPlant(File body) {
+    public PlantOwnership addPlant(File body) {
         MediaType type = headers.getMediaType();
         if (type == null || !"image".equalsIgnoreCase(type.getType())) {
             throw new ServerErrorException(Response.Status.NOT_IMPLEMENTED);
@@ -52,9 +52,9 @@ public class PlantsResource implements PlantsApi {
     }
 
     @Override
-    public void deletePlant(UUID plantId) {
+    public void deletePlant(UUID plantOwnershipId) {
         try {
-            plantService.deletePlant(plantId);
+            plantService.deletePlant(plantOwnershipId);
         }
         catch (NoSuchElementException e) {
             org.jboss.logging.Logger.getLogger(PlantsResource.class).warn(e.getMessage());
@@ -63,25 +63,50 @@ public class PlantsResource implements PlantsApi {
     }
 
     @Override
-    public PlantStatus fetchPlantStatus(UUID plantId) {
+    public PlantOwnership fetchPlantData(UUID plantOwnershipId) {
         try {
-            return toModel(plantService.getPlantStatus(plantId));
+            return toModel(plantService.getPlant(plantOwnershipId));
         } catch (NoSuchElementException e) {
             throw new NotFoundException(e.getMessage(), e);
         }
     }
 
     @Override
-    public List<UserPlant> listPlants() {
+    public List<PlantSpecies> getAllPlantSpecies() {
+        return plantService.listSpecies().stream()
+                .map(PlantsResource::toModel)
+                .toList();
+    }
+
+    @Override
+    public PlantSpecies getPlantSpecies(UUID plantSpeciesId) {
+        try {
+            return toModel(plantService.getSpecies(plantSpeciesId));
+        } catch (NoSuchElementException e) {
+            throw new NotFoundException(e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public PlantStatus fetchPlantStatus(UUID plantOwnershipId) {
+        try {
+            return toModel(plantService.getPlantStatus(plantOwnershipId));
+        } catch (NoSuchElementException e) {
+            throw new NotFoundException(e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public List<PlantOwnership> listPlants() {
         return plantService.listPlants(userId).stream()
                 .map(PlantsResource::toModel)
                 .toList();
     }
 
     @Override
-    public PlantStatus1 requestPlantCheckup(File body) {
+    public PlantStatus requestPlantCheckup(File body) {
         try {
-            return toCheckupModel(plantService.checkupPlant(Files.readAllBytes(body.toPath())));
+            return toModel(plantService.checkupPlant(Files.readAllBytes(body.toPath())));
         } catch (NoSuchElementException e) {
             throw new BadRequestException(e.getMessage(), e);
         } catch (IOException e) {
@@ -89,12 +114,24 @@ public class PlantsResource implements PlantsApi {
         }
     }
 
-    private static UserPlant toModel(si.uni.lj.fri.plantcare.services.UserPlant plant) {
-        return new UserPlant(
+    private static PlantSpecies toModel(si.uni.lj.fri.plantcare.persistence.model.PlantSpecies species) {
+        return new PlantSpecies(
+                species.id(),
+                species.perenualSpeciesId(),
+                species.wateringInterval(),
+                PlantSpecies.WateringIntervalUnitEnum.fromValue(
+                        species.wateringIntervalUnit().name().toLowerCase(Locale.ROOT)),
+                species.scientificName(),
+                species.indoor()
+        ).commonName(species.commonName());
+    }
+
+    private static PlantOwnership toModel(si.uni.lj.fri.plantcare.services.UserPlant plant) {
+        return new PlantOwnership(
                 plant.id(),
                 plant.perenualSpeciesId(),
                 plant.wateringInterval(),
-                UserPlant.WateringIntervalUnitEnum.fromValue(plant.wateringIntervalUnit().toLowerCase(Locale.ROOT)),
+                PlantOwnership.WateringIntervalUnitEnum.fromValue(plant.wateringIntervalUnit().toLowerCase(Locale.ROOT)),
                 plant.scientificName(),
                 plant.indoor(),
                 plant.ownershipId(),
@@ -103,23 +140,14 @@ public class PlantsResource implements PlantsApi {
         ).commonName(plant.commonName());
     }
 
-    private static PlantStatus1 toCheckupModel(si.uni.lj.fri.plantcare.services.PlantStatus status) {
-        return new PlantStatus1(
-                status.statusId(),
-                status.description(),
-                status.nextSteps(),
-                PlantStatus1.ConditionEnum.valueOf(status.plantCondition().name())
-        ).plantSpeciesId(status.plantSpeciesId())
-                .message(status.message());
-    }
-
     private static PlantStatus toModel(si.uni.lj.fri.plantcare.services.PlantStatus status) {
         return new PlantStatus(
                 status.statusId(),
                 status.description(),
                 status.nextSteps(),
                 PlantStatus.ConditionEnum.valueOf(status.plantCondition().name())
-        ).plantSpeciesId(status.plantSpeciesId())
+        ).plantOwnershipId(status.plantOwnershipId())
+                .plantSpeciesId(status.plantSpeciesId())
                 .message(status.message());
     }
 }

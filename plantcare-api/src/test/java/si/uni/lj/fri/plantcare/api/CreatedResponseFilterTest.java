@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import si.uni.lj.fri.plantcare.model.UserPlant;
+import si.uni.lj.fri.plantcare.model.PlantOwnership;
 
 import java.net.URI;
 import java.util.UUID;
@@ -33,7 +33,7 @@ public class CreatedResponseFilterTest {
     UriInfo uri;
 
     @Mock
-    UserPlant plant;
+    PlantOwnership plant;
 
     private final CreatedResponseFilter filter = new CreatedResponseFilter();
 

@@ -1,0 +1,48 @@
+parameters:
+  - name: plant-ownership-id
+    in: path
+    required: true
+    # UUID
+    schema:
+      type: string
+      format: uuid
+get:
+  tags: [plants]
+  operationId: fetchPlantData
+  summary: Fetch plant data by ID
+  responses:
+    '200':
+      description: Plant data
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/PlantOwnership.yaml'
+    '404':
+      $ref: '../components/responses/NotFound.yaml'
+    # User is not authenticated
+    '401':
+      $ref: '../components/responses/Unauthorized.yaml'
+    # User is authenticated but does not have access to the resource
+    '403':
+      $ref: '../components/responses/Forbidden.yaml'
+    '400':
+      $ref: '../components/responses/BadRequest.yaml'
+    '500':
+      $ref: '../components/responses/InternalError.yaml'
+delete:
+  tags: [plants]
+  operationId: deletePlant
+  summary: Delete a plant from the user's collection by ID
+  responses:
+    '204':
+      description: Plant deleted successfully
+    '404':
+      $ref: '../components/responses/NotFound.yaml'
+    '401':
+      $ref: '../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../components/responses/Forbidden.yaml'
+    '400':
+      $ref: '../components/responses/BadRequest.yaml'
+    '500':
+      $ref: '../components/responses/InternalError.yaml'

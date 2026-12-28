@@ -1,5 +1,5 @@
 type: object
-title: UserPlant
+title: PlantOwnership
 allOf:
   - $ref: 'PlantSpecies.yaml'
   - type: object

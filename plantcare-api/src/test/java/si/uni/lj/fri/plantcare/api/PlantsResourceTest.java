@@ -12,9 +12,10 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import si.uni.lj.fri.plantcare.model.PlantSpecies;
 import si.uni.lj.fri.plantcare.model.PlantStatus;
-import si.uni.lj.fri.plantcare.model.PlantStatus1;
-import si.uni.lj.fri.plantcare.model.UserPlant;
+import si.uni.lj.fri.plantcare.model.PlantOwnership;
+import si.uni.lj.fri.plantcare.persistence.model.WateringIntervalUnit;
 import si.uni.lj.fri.plantcare.services.PlantCondition;
 import si.uni.lj.fri.plantcare.services.PlantService;
 
@@ -60,7 +61,11 @@ public class PlantsResourceTest {
 
     private final si.uni.lj.fri.plantcare.services.PlantStatus status =
             new si.uni.lj.fri.plantcare.services.PlantStatus(UUID.randomUUID(), "Dry for 0 days",
-                    speciesId, "Plant is well watered", "No action needed", PlantCondition.EXCELLENT);
+                    ownershipId, speciesId, "Plant is well watered", "No action needed", PlantCondition.EXCELLENT);
+
+    private final si.uni.lj.fri.plantcare.persistence.model.PlantSpecies species =
+            new si.uni.lj.fri.plantcare.persistence.model.PlantSpecies(speciesId, 1000, "Lavender",
+                    "Lavandula angustifolia", 7, WateringIntervalUnit.DAY, false);
 
     @BeforeEach
     void setUp() {
@@ -72,10 +77,10 @@ public class PlantsResourceTest {
         when(headers.getMediaType()).thenReturn(new MediaType("image", "jpeg"));
         when(service.addPlantToCollection(userId, image)).thenReturn(plant);
 
-        UserPlant result = resource.addPlant(imageFile());
+        PlantOwnership result = resource.addPlant(imageFile());
 
         assertEquals(ownershipId, result.getOwnershipId());
-        assertEquals(UserPlant.WateringIntervalUnitEnum.DAY, result.getWateringIntervalUnit());
+        assertEquals(PlantOwnership.WateringIntervalUnitEnum.DAY, result.getWateringIntervalUnit());
         assertEquals("Lavender", result.getCommonName());
     }
 
@@ -121,6 +126,7 @@ public class PlantsResourceTest {
 
         assertEquals(PlantStatus.ConditionEnum.EXCELLENT, result.getCondition());
         assertEquals(speciesId, result.getPlantSpeciesId());
+        assertEquals(ownershipId, result.getPlantOwnershipId());
         assertEquals("Plant is well watered", result.getMessage());
     }
 
@@ -135,19 +141,60 @@ public class PlantsResourceTest {
     public void testListPlants() {
         when(service.listPlants(userId)).thenReturn(new ArrayList<>(List.of(plant)));
 
-        List<UserPlant> result = resource.listPlants();
+        List<PlantOwnership> result = resource.listPlants();
 
         assertEquals(1, result.size());
         assertEquals(ownershipId, result.getFirst().getOwnershipId());
     }
 
     @Test
+    public void testFetchPlantData() {
+        when(service.getPlant(ownershipId)).thenReturn(plant);
+
+        PlantOwnership result = resource.fetchPlantData(ownershipId);
+
+        assertEquals(ownershipId, result.getOwnershipId());
+        assertEquals(speciesId, result.getPlantSpeciesId());
+    }
+
+    @Test
+    public void testFetchDataOfMissingPlant() {
+        when(service.getPlant(ownershipId)).thenThrow(new NoSuchElementException("Missing"));
+
+        assertThrows(NotFoundException.class, () -> resource.fetchPlantData(ownershipId));
+    }
+
+    @Test
+    public void testGetAllPlantSpecies() {
+        when(service.listSpecies()).thenReturn(List.of(species));
+
+        List<PlantSpecies> result = resource.getAllPlantSpecies();
+
+        assertEquals(1, result.size());
+        assertEquals(PlantSpecies.WateringIntervalUnitEnum.DAY, result.getFirst().getWateringIntervalUnit());
+    }
+
+    @Test
+    public void testGetPlantSpecies() {
+        when(service.getSpecies(speciesId)).thenReturn(species);
+
+        assertEquals("Lavender", resource.getPlantSpecies(speciesId).getCommonName());
+    }
+
+    @Test
+    public void testGetMissingPlantSpecies() {
+        when(service.getSpecies(speciesId)).thenThrow(new NoSuchElementException("Missing"));
+
+        assertThrows(NotFoundException.class, () -> resource.getPlantSpecies(speciesId));
+    }
+
+    @Test
     public void testPlantCheckup() throws IOException {
         when(service.checkupPlant(image)).thenReturn(status);
 
-        PlantStatus1 result = resource.requestPlantCheckup(imageFile());
+        PlantStatus result = resource.requestPlantCheckup(imageFile());
 
-        assertEquals(PlantStatus1.ConditionEnum.EXCELLENT, result.getCondition());
+        assertEquals(PlantStatus.ConditionEnum.EXCELLENT, result.getCondition());
         assertEquals("No action needed", result.getNextSteps());
     }
 
