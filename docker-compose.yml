@@ -62,6 +62,10 @@ services:
       QUARKUS_DATASOURCE_PASSWORD: "plantcare"
       PLANTNET_API_KEY: ${PLANTNET_API_KEY}
       PERENUAL_API_KEY: ${PERENUAL_API_KEY}
+      RABBITMQ_HOST: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
 #    ports:
 #      - "127.0.0.1:8080:8080"
 
