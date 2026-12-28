@@ -1,8 +1,8 @@
 type: object
 title: PlantSpecies
-required: [id, perenualSpeciesId, wateringInterval, wateringIntervalUnit, scientificName, indoor]
+required: [plantSpeciesId, perenualSpeciesId, wateringInterval, wateringIntervalUnit, scientificName, indoor]
 properties:
-  id: {type: string, format: uuid}
+  plantSpeciesId: {type: string, format: uuid}
   perenualSpeciesId: {type: integer}
   wateringInterval: {type: integer}
   wateringIntervalUnit:

@@ -1,14 +1,14 @@
 get:
   tags: [plants]
   operationId: listPlants
-  summary: List the user's plants
+  summary: List user's plants
   responses:
     '200':
-      description: User's plant list
+      description: List user's plants
       content:
         application/json:
           schema: 
-            $ref: '../components/schemas/PlantList.yaml'
+            $ref: '../components/schemas/PlantOwnershipList.yaml'
     '401':
       $ref: '../components/responses/Unauthorized.yaml'
     '403':
@@ -47,7 +47,7 @@ post:
       content:
         application/json:
           schema:
-            $ref: '../components/schemas/UserPlant.yaml'
+            $ref: '../components/schemas/PlantOwnership.yaml'
     '401':
       $ref: '../components/responses/Unauthorized.yaml'
     # User is authenticated but does not have access to the resource
