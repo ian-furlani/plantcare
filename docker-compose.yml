@@ -66,6 +66,10 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      plantcare-core-postgres:
+        condition: service_healthy
 #    ports:
 #      - "127.0.0.1:8080:8080"
 
@@ -82,6 +86,10 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      plantcare-reminders-postgres:
+        condition: service_healthy
 #    ports:
 #      - "127.0.0.1:8081:8080"
 
@@ -96,6 +104,13 @@ services:
       QUARKUS_DATASOURCE_PASSWORD: "plantcare"
       QUARKUS_LANGCHAIN4J_OLLAMA_BASE_URL: http://host.docker.internal:11434
       PLANTCARE_URL: http://plantcare-core:8080
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      plantcare-chatbot-postgres:
+        condition: service_healthy
 
   plantcare-weather:
     image: plantcare-weather:1.0.0
@@ -127,9 +142,15 @@ services:
     environment:
       KC_HOSTNAME: http://localhost:8180
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
     ports: [ "8180:8080" ]
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
     volumes:
       - ../plantcare-chatbot/plantcare-chatbot-api/src/main/resources/keycloak/plantcare-realm.json:/opt/keycloak/data/import/plantcare-realm-realm.json:ro
 
@@ -143,6 +164,7 @@ services:
       - plantcare-core
       - plantcare-reminders
       - plantcare-chatbot
+      - plantcare-weather
 
 volumes:
   plantcare-core-data:
