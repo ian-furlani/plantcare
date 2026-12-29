@@ -95,7 +95,7 @@ services:
       QUARKUS_DATASOURCE_USERNAME: "plantcare"
       QUARKUS_DATASOURCE_PASSWORD: "plantcare"
       QUARKUS_LANGCHAIN4J_OLLAMA_BASE_URL: http://host.docker.internal:11434
-      PLANTCARE_URL: http://plantcare:8080
+      PLANTCARE_URL: http://plantcare-core:8080
 
   plantcare-weather:
     image: plantcare-weather:1.0.0
