@@ -97,6 +97,10 @@ services:
       QUARKUS_LANGCHAIN4J_OLLAMA_BASE_URL: http://host.docker.internal:11434
       PLANTCARE_URL: http://plantcare-core:8080
 
+  plantcare-weather:
+    image: plantcare-weather:1.0.0
+    container_name: plantcare-weather
+
   # RabbitMQ for communication between microservices
   rabbitmq:
     image: rabbitmq:4.4.2
