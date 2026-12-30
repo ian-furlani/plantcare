@@ -21,8 +21,7 @@ public class JpaPlantOwnershipDao implements PlantOwnershipDao {
     public PlantOwnership create(PlantOwnership ownership) {
         PlantOwnershipEntity entity = PlantOwnershipEntity.fromDomain(
                 ownership,
-                repo.getSpeciesReference(ownership.plantSpecies().id()),
-                repo.getOwnerReference(ownership.ownerId()));
+                repo.getSpeciesReference(ownership.plantSpecies().id()));
         repo.persist(entity);
         return entity.toDomain();
     }

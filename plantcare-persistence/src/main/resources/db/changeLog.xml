@@ -7,4 +7,5 @@
     <include file="db/changes/002-users-plant-ownership.sql"/>
     <include file="db/changes/003-dev-user.sql"/>
     <include file="db/changes/004-user-email.sql"/>
+    <include file="db/changes/005-keycloak-users.sql"/>
 </databaseChangeLog>

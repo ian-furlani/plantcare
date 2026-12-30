@@ -57,6 +57,7 @@ services:
     image: plantcare-core:1.0.0
     container_name: plantcare-core
     environment:
+      OIDC_URL: http://keycloak:8080/realms/plantcare-realm
       QUARKUS_DATASOURCE_JDBC_URL: "jdbc:postgresql://plantcare-core-postgres:5432/plantcare"
       QUARKUS_DATASOURCE_USERNAME: "plantcare"
       QUARKUS_DATASOURCE_PASSWORD: "plantcare"
@@ -152,7 +153,7 @@ services:
       timeout: 5s
       retries: 30
     volumes:
-      - ../plantcare-chatbot/plantcare-chatbot-api/src/main/resources/keycloak/plantcare-realm.json:/opt/keycloak/data/import/plantcare-realm-realm.json:ro
+      - ./plantcare-api/src/main/resources/keycloak/plantcare-realm.json:/opt/keycloak/data/import/plantcare-realm-realm.json:ro
 
   gateway:
     image: nginx:1.29-alpine

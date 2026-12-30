@@ -25,9 +25,6 @@ public class JpaPlantOwnershipDaoTest {
     @Mock
     PlantOwnershipPanacheRepository repo;
 
-    @Mock
-    UserEntity testOwner;
-
     @InjectMocks
     JpaPlantOwnershipDao dao;
 
@@ -45,19 +42,17 @@ public class JpaPlantOwnershipDaoTest {
             false
             );
     
-    private final PlantOwnership testOwnership = new PlantOwnership(null, testPlantSpecies, testOwnerId, 0);
+    private final PlantOwnership testOwnership = new PlantOwnership(null, testPlantSpecies, testOwnerId, "test@example.com", 0);
 
     private final PlantSpeciesEntity testSpeciesEntity = PlantSpeciesEntity.fromDomain(testPlantSpecies);
 
     private PlantOwnershipEntity testEntity() {
-        return PlantOwnershipEntity.fromDomain(testOwnership, testSpeciesEntity, testOwner);
+        return PlantOwnershipEntity.fromDomain(testOwnership, testSpeciesEntity);
     }
 
     @Test
     public void testAddPlantOwnership() {
         when(repo.getSpeciesReference(testPlantSpeciesId)).thenReturn(testSpeciesEntity);
-        when(repo.getOwnerReference(testOwnerId)).thenReturn(testOwner);
-        when(testOwner.getId()).thenReturn(testOwnerId);
 
         PlantOwnership newOwnership = dao.create(testOwnership);
 
@@ -77,7 +72,6 @@ public class JpaPlantOwnershipDaoTest {
     @Test
     public void testFindById() {
         when(repo.findByIdOptional(testOwnershipId)).thenReturn(Optional.of(testEntity()));
-        when(testOwner.getId()).thenReturn(testOwnerId);
 
         Optional<PlantOwnership> ownership = dao.getById(testOwnershipId);
         assertEquals(Optional.of(testOwnership), ownership);
@@ -86,7 +80,6 @@ public class JpaPlantOwnershipDaoTest {
     @Test
     public void testGetByOwnerId() {
         when(repo.findByOwnerId(testOwnerId)).thenReturn(List.of(testEntity()));
-        when(testOwner.getId()).thenReturn(testOwnerId);
 
         List<PlantOwnership> ownerships = dao.getByOwnerId(testOwnerId);
         assertEquals(List.of(testOwnership), ownerships);
@@ -95,7 +88,6 @@ public class JpaPlantOwnershipDaoTest {
     @Test
     public void getAll() {
         when(repo.listAll()).thenReturn(List.of(testEntity()));
-        when(testOwner.getId()).thenReturn(testOwnerId);
 
         List<PlantOwnership> ownerships = dao.getAll();
         assertEquals(List.of(testOwnership), ownerships);
@@ -105,9 +97,8 @@ public class JpaPlantOwnershipDaoTest {
     public void testUpdate() {
         PlantOwnershipEntity entity = testEntity();
         when(repo.findById(testOwnershipId)).thenReturn(entity);
-        when(testOwner.getId()).thenReturn(testOwnerId);
 
-        boolean result = dao.update(new PlantOwnership(testOwnershipId, testPlantSpecies, testOwnerId, 5));
+        boolean result = dao.update(new PlantOwnership(testOwnershipId, testPlantSpecies, testOwnerId, "test@example.com", 5));
         assertTrue(result);
         assertEquals(5, entity.toDomain().drynessCounter());
     }
@@ -116,7 +107,7 @@ public class JpaPlantOwnershipDaoTest {
     public void testUpdateMissing() {
         when(repo.findById(testOwnershipId)).thenReturn(null);
 
-        boolean result = dao.update(new PlantOwnership(testOwnershipId, testPlantSpecies, testOwnerId, 5));
+        boolean result = dao.update(new PlantOwnership(testOwnershipId, testPlantSpecies, testOwnerId, "test@example.com", 5));
         assertFalse(result);
     }
 }
