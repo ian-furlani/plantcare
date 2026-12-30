@@ -49,13 +49,12 @@ public class PlantServiceTest {
     @InjectMocks
     PlantService service;
 
-    private static final String EMAIL = "test@example.com";
     private final byte[] image = {1, 2, 3};
     private final UUID userId = UUID.randomUUID();
     private final UUID ownershipId = UUID.randomUUID();
     private final PlantSpecies lavender = new PlantSpecies(UUID.randomUUID(), 1000, "Lavender",
             "Lavandula angustifolia", 7, WateringIntervalUnit.DAY, false);
-    private final PlantOwnership ownership = new PlantOwnership(ownershipId, lavender, userId, EMAIL, 0);
+    private final PlantOwnership ownership = new PlantOwnership(ownershipId, lavender, userId, 0);
 
 
     @Test
@@ -80,7 +79,7 @@ public class PlantServiceTest {
         when(species.getByPerenualSpeciesId(1000)).thenReturn(Optional.of(lavender));
         when(ownerships.create(any())).thenReturn(ownership);
 
-        UserPlant plant = service.addPlantToCollection(userId, EMAIL, lavender);
+        UserPlant plant = service.addPlantToCollection(userId, lavender);
 
         assertEquals(ownershipId, plant.ownershipId());
         assertEquals(userId, plant.ownerId());
@@ -88,7 +87,7 @@ public class PlantServiceTest {
         verify(species, never()).create(any());
         ArgumentCaptor<PlantOwnership> created = ArgumentCaptor.forClass(PlantOwnership.class);
         verify(ownerships).create(created.capture());
-        assertEquals(new PlantOwnership(null, lavender, userId, EMAIL, 0), created.getValue());
+        assertEquals(new PlantOwnership(null, lavender, userId, 0), created.getValue());
     }
 
     @Test
@@ -97,7 +96,7 @@ public class PlantServiceTest {
         when(species.create(lavender)).thenReturn(lavender);
         when(ownerships.create(any())).thenReturn(ownership);
 
-        UserPlant plant = service.addPlantToCollection(userId, EMAIL, lavender);
+        UserPlant plant = service.addPlantToCollection(userId, lavender);
 
         assertEquals(lavender.id(), plant.id());
         verify(species).create(lavender);
@@ -111,7 +110,7 @@ public class PlantServiceTest {
         when(species.getByPerenualSpeciesId(42)).thenReturn(Optional.of(lavender));
         when(ownerships.create(any())).thenReturn(ownership);
 
-        assertEquals(ownershipId, service.addPlantToCollection(userId, EMAIL, image).ownershipId());
+        assertEquals(ownershipId, service.addPlantToCollection(userId, image).ownershipId());
     }
 
     @Test
@@ -267,7 +266,7 @@ public class PlantServiceTest {
 
     private void mockOwnership(PlantSpecies plant, int dryDays) {
         when(ownerships.getById(ownershipId))
-                .thenReturn(Optional.of(new PlantOwnership(ownershipId, plant, userId, EMAIL, dryDays)));
+                .thenReturn(Optional.of(new PlantOwnership(ownershipId, plant, userId, dryDays)));
     }
 
     private void mockIdentification(String scientificName) {

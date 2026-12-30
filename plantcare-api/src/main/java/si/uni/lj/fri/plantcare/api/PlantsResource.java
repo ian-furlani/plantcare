@@ -42,7 +42,7 @@ public class PlantsResource implements PlantsApi {
             throw new ServerErrorException(Response.Status.NOT_IMPLEMENTED);
         }
         try {
-            return toModel(plantService.addPlantToCollection(userId(), jwt.getClaim("email"), Files.readAllBytes(body.toPath())));
+            return toModel(plantService.addPlantToCollection(userId(), Files.readAllBytes(body.toPath())));
         } catch (NoSuchElementException e) {
             org.jboss.logging.Logger.getLogger(PlantsResource.class).warn(e.getMessage());
             throw new BadRequestException(e.getMessage(), e);

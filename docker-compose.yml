@@ -58,6 +58,7 @@ services:
     container_name: plantcare-core
     environment:
       OIDC_URL: http://keycloak:8080/realms/plantcare-realm
+      KEYCLOAK_URL: http://keycloak:8080
       QUARKUS_DATASOURCE_JDBC_URL: "jdbc:postgresql://plantcare-core-postgres:5432/plantcare"
       QUARKUS_DATASOURCE_USERNAME: "plantcare"
       QUARKUS_DATASOURCE_PASSWORD: "plantcare"

@@ -26,9 +26,6 @@ public class PlantOwnershipEntity {
     @Column(name = "owner_id", nullable = false)
     private UUID ownerId;
 
-    @Column(name = "owner_email")
-    private String ownerEmail;
-
     @Column(name = "dryness_counter", nullable = false)
     private Integer drynessCounter = 0;
 
@@ -37,7 +34,6 @@ public class PlantOwnershipEntity {
         entity.map(ownership);
         entity.plantSpecies = species;
         entity.ownerId = ownership.ownerId();
-        entity.ownerEmail = ownership.ownerEmail();
         return entity;
     }
 
@@ -46,6 +42,6 @@ public class PlantOwnershipEntity {
     }
 
     PlantOwnership toDomain() {
-        return new PlantOwnership(id, plantSpecies.toDomain(), ownerId, ownerEmail, drynessCounter);
+        return new PlantOwnership(id, plantSpecies.toDomain(), ownerId, drynessCounter);
     }
 }

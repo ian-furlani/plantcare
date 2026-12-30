@@ -22,6 +22,9 @@ public class PlantHealthCheck {
     PlantSpeciesDao plantSpeciesDao;
 
     @Inject
+    UserEmails userEmails;
+
+    @Inject
     ReminderResource reminderResource;
 
     @Inject
@@ -45,7 +48,7 @@ public class PlantHealthCheck {
                 String messageBody = "The condition of your plant has been evaluated as " + plantStatus.plantCondition().toString() + ".\n" + "\nMessage: " + plantStatus.message() + "\nDescription: " + plantStatus.description() + "\nNext steps: " + plantStatus.nextSteps();
 
                 // Valid until the next day (next message firing)
-                ReminderMessage reminderMessage = new ReminderMessage(plantOwnership.ownerId(), plantOwnership.id(), messageHeader, messageBody, OffsetDateTime.now().plusDays(1), plantOwnership.ownerEmail());
+                ReminderMessage reminderMessage = new ReminderMessage(plantOwnership.ownerId(), plantOwnership.id(), messageHeader, messageBody, OffsetDateTime.now().plusDays(1), userEmails.find(plantOwnership.ownerId()));
                 reminderResource.createReminder(reminderMessage);
                 Log.infof("Sent message: %s", reminderMessage.toString());
             }

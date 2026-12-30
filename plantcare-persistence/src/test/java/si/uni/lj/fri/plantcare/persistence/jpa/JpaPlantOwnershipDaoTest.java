@@ -42,7 +42,7 @@ public class JpaPlantOwnershipDaoTest {
             false
             );
     
-    private final PlantOwnership testOwnership = new PlantOwnership(null, testPlantSpecies, testOwnerId, "test@example.com", 0);
+    private final PlantOwnership testOwnership = new PlantOwnership(null, testPlantSpecies, testOwnerId, 0);
 
     private final PlantSpeciesEntity testSpeciesEntity = PlantSpeciesEntity.fromDomain(testPlantSpecies);
 
@@ -98,7 +98,7 @@ public class JpaPlantOwnershipDaoTest {
         PlantOwnershipEntity entity = testEntity();
         when(repo.findById(testOwnershipId)).thenReturn(entity);
 
-        boolean result = dao.update(new PlantOwnership(testOwnershipId, testPlantSpecies, testOwnerId, "test@example.com", 5));
+        boolean result = dao.update(new PlantOwnership(testOwnershipId, testPlantSpecies, testOwnerId, 5));
         assertTrue(result);
         assertEquals(5, entity.toDomain().drynessCounter());
     }
@@ -107,7 +107,7 @@ public class JpaPlantOwnershipDaoTest {
     public void testUpdateMissing() {
         when(repo.findById(testOwnershipId)).thenReturn(null);
 
-        boolean result = dao.update(new PlantOwnership(testOwnershipId, testPlantSpecies, testOwnerId, "test@example.com", 5));
+        boolean result = dao.update(new PlantOwnership(testOwnershipId, testPlantSpecies, testOwnerId, 5));
         assertFalse(result);
     }
 }

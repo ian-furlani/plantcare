@@ -116,20 +116,20 @@ public class PlantService {
     }
 
     @Transactional
-    public UserPlant addPlantToCollection(UUID userId, String email, PlantSpecies plantSpecies) {
+    public UserPlant addPlantToCollection(UUID userId, PlantSpecies plantSpecies) {
         PlantSpecies savedSpecies = species.getByPerenualSpeciesId(plantSpecies.perenualSpeciesId())
                 // Create species in DB if it doesn't exist
                 .orElseGet(() -> species.create(plantSpecies));
 
         // Create entry in ownership DB that links the plant species to the user
-        PlantOwnership ownership = ownerships.create(new PlantOwnership(null, savedSpecies, userId, email, 0));
+        PlantOwnership ownership = ownerships.create(new PlantOwnership(null, savedSpecies, userId, 0));
         return toUserPlant(ownership);
     }
 
     /* Add plant to user's collection from an image of the plant */
     @Transactional
-    public UserPlant addPlantToCollection(UUID userId, String email, byte[] image) {
-        return addPlantToCollection(userId, email, identifyPlant(image));
+    public UserPlant addPlantToCollection(UUID userId, byte[] image) {
+        return addPlantToCollection(userId, identifyPlant(image));
     }
 
     /* List all plants a user owns */

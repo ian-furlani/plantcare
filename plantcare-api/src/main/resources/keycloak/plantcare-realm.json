@@ -443,7 +443,16 @@
       ]
     }
   },
-  "users": [
+  "users": [ {
+    "username": "service-account-plantcare-core",
+    "enabled": true,
+    "serviceAccountClientId": "plantcare-core",
+    "clientRoles": {
+      "realm-management": [
+        "view-users"
+      ]
+    }
+  },
         {
             "id" : "6fc08784-2b69-57ad-b09e-b449700ce975",
             "username": "test",
@@ -551,7 +560,19 @@
       }
     ]
   },
-  "clients": [
+  "clients": [ {
+    "clientId": "plantcare-core",
+    "enabled": true,
+    "publicClient": false,
+    "secret": "plantcare-core-secret",
+    "serviceAccountsEnabled": true,
+    "standardFlowEnabled": false,
+    "directAccessGrantsEnabled": false,
+    "defaultClientScopes": [
+      "roles",
+      "basic"
+    ]
+  },
     {
       "id": "7809cc71-d4d1-4cf3-b2a0-2a6d5c1aa707",
       "clientId": "account",

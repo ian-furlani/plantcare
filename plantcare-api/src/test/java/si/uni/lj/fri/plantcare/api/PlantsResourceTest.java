@@ -55,7 +55,6 @@ public class PlantsResourceTest {
     Path tempDir;
 
     // not a valid image. doesn't matter, because PlantNet and Perenual are mocked
-    private static final String EMAIL = "test@example.com";
     private final byte[] image = {1, 2, 3};
     private final UUID userId = UUID.randomUUID();
     private final UUID speciesId = UUID.randomUUID();
@@ -76,13 +75,12 @@ public class PlantsResourceTest {
     @BeforeEach
     void setUp() {
         lenient().when(jwt.getSubject()).thenReturn(userId.toString());
-        lenient().when(jwt.getClaim("email")).thenReturn(EMAIL);
     }
 
     @Test
     public void testAddPlant() throws IOException {
         when(headers.getMediaType()).thenReturn(new MediaType("image", "jpeg"));
-        when(service.addPlantToCollection(userId, EMAIL, image)).thenReturn(plant);
+        when(service.addPlantToCollection(userId, image)).thenReturn(plant);
 
         PlantOwnership result = resource.addPlant(imageFile());
 
@@ -105,7 +103,7 @@ public class PlantsResourceTest {
     @Test
     public void testAddPlantNotIdentified() throws IOException {
         when(headers.getMediaType()).thenReturn(new MediaType("image", "png"));
-        when(service.addPlantToCollection(userId, EMAIL, image)).thenThrow(new NoSuchElementException("Not identified"));
+        when(service.addPlantToCollection(userId, image)).thenThrow(new NoSuchElementException("Not identified"));
         File file = imageFile();
 
         assertThrows(BadRequestException.class, () -> resource.addPlant(file));
