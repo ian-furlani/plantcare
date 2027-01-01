@@ -23,18 +23,17 @@ public class PlantOwnershipEntity {
     @JoinColumn(name = "plant_species_id", nullable = false)
     private PlantSpeciesEntity plantSpecies;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "owner_id", nullable = false)
-    private UserEntity owner;
+    @Column(name = "owner_id", nullable = false)
+    private UUID ownerId;
 
     @Column(name = "dryness_counter", nullable = false)
     private Integer drynessCounter = 0;
 
-    static PlantOwnershipEntity fromDomain(PlantOwnership ownership, PlantSpeciesEntity species, UserEntity owner) {
+    static PlantOwnershipEntity fromDomain(PlantOwnership ownership, PlantSpeciesEntity species) {
         PlantOwnershipEntity entity = new PlantOwnershipEntity();
         entity.map(ownership);
         entity.plantSpecies = species;
-        entity.owner = owner;
+        entity.ownerId = ownership.ownerId();
         return entity;
     }
 
@@ -43,6 +42,6 @@ public class PlantOwnershipEntity {
     }
 
     PlantOwnership toDomain() {
-        return new PlantOwnership(id, plantSpecies.toDomain(), owner.getId(), drynessCounter);
+        return new PlantOwnership(id, plantSpecies.toDomain(), ownerId, drynessCounter);
     }
 }

@@ -11,6 +11,8 @@ info:
 servers:
   - url: http://localhost:8080/v1
     description: razvoj
+security:
+  - bearerAuth: []
 tags:
   - name: plants
     description: User plant management
@@ -27,3 +29,10 @@ paths:
     $ref: 'paths/plant-species.yaml'
   /plants/species/{plant-species-id}:
     $ref: 'paths/plant-species-id.yaml'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

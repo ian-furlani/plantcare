@@ -15,14 +15,10 @@ public class PlantOwnershipPanacheRepository implements PanacheRepositoryBase<Pl
     EntityManager em;
 
     public List<PlantOwnershipEntity> findByOwnerId(UUID ownerId) {
-        return list("owner.id", ownerId);
+        return list("ownerId", ownerId);
     }
 
     public PlantSpeciesEntity getSpeciesReference(UUID speciesId) {
         return em.getReference(PlantSpeciesEntity.class, speciesId);
-    }
-
-    public UserEntity getOwnerReference(UUID ownerId) {
-        return em.getReference(UserEntity.class, ownerId);
     }
 }

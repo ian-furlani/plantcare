@@ -11,10 +11,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import si.uni.lj.fri.plantcare.persistence.dao.PlantOwnershipDao;
 import si.uni.lj.fri.plantcare.persistence.dao.PlantSpeciesDao;
-import si.uni.lj.fri.plantcare.persistence.dao.UserDao;
 import si.uni.lj.fri.plantcare.persistence.model.PlantOwnership;
 import si.uni.lj.fri.plantcare.persistence.model.PlantSpecies;
-import si.uni.lj.fri.plantcare.persistence.model.User;
 import si.uni.lj.fri.plantcare.persistence.model.WateringIntervalUnit;
 import si.uni.lj.fri.plantcare.services.external.PerenualSpeciesDetails;
 import si.uni.lj.fri.plantcare.services.external.PerenualSpeciesList;
@@ -36,9 +34,6 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class PlantServiceTest {
-    @Mock
-    UserDao users;
-
     @Mock
     PlantSpeciesDao species;
 
@@ -64,24 +59,23 @@ public class PlantServiceTest {
 
     @Test
     public void testDeletePlant() {
-        when(ownerships.delete(ownershipId)).thenReturn(true);
+        mockOwnership(lavender, 0);
 
-        service.deletePlant(ownershipId);
+        service.deletePlant(userId, ownershipId);
 
         verify(ownerships).delete(ownershipId);
     }
 
     @Test
     public void testDeleteMissingPlant() {
-        when(ownerships.delete(ownershipId)).thenReturn(false);
+        when(ownerships.getById(ownershipId)).thenReturn(Optional.empty());
 
-        assertThrows(NoSuchElementException.class, () -> service.deletePlant(ownershipId));
+        assertThrows(NoSuchElementException.class, () -> service.deletePlant(userId, ownershipId));
     }
 
 
     @Test
     public void testAddPlantReusesExistingSpecies() {
-        mockUser();
         when(species.getByPerenualSpeciesId(1000)).thenReturn(Optional.of(lavender));
         when(ownerships.create(any())).thenReturn(ownership);
 
@@ -98,7 +92,6 @@ public class PlantServiceTest {
 
     @Test
     public void testAddPlantCreatesMissingSpecies() {
-        mockUser();
         when(species.getByPerenualSpeciesId(1000)).thenReturn(Optional.empty());
         when(species.create(lavender)).thenReturn(lavender);
         when(ownerships.create(any())).thenReturn(ownership);
@@ -110,19 +103,10 @@ public class PlantServiceTest {
     }
 
     @Test
-    public void testAddPlantUnknownUser() {
-        when(users.getById(userId)).thenReturn(Optional.empty());
-
-        assertThrows(NoSuchElementException.class, () -> service.addPlantToCollection(userId, lavender));
-        verify(ownerships, never()).create(any());
-    }
-
-    @Test
     public void testAddPlantFromImage() {
         mockIdentification("Lavandula angustifolia");
         mockSearch("Lavandula angustifolia", 42);
         when(perenual.details(42)).thenReturn(details("Average", null));
-        mockUser();
         when(species.getByPerenualSpeciesId(42)).thenReturn(Optional.of(lavender));
         when(ownerships.create(any())).thenReturn(ownership);
 
@@ -140,6 +124,17 @@ public class PlantServiceTest {
         assertEquals("Lavender", plants.getFirst().commonName());
     }
 
+    @Test
+    public void testOtherUsersPlantIsNotAccessible() {
+        mockOwnership(lavender, 0);
+        UUID stranger = UUID.randomUUID();
+
+        assertThrows(NoSuchElementException.class, () -> service.getPlant(stranger, ownershipId));
+        assertThrows(NoSuchElementException.class, () -> service.getPlantStatus(stranger, ownershipId));
+        assertThrows(NoSuchElementException.class, () -> service.deletePlant(stranger, ownershipId));
+        verify(ownerships, never()).delete(any());
+    }
+
     @ParameterizedTest
     @CsvSource({
             "0, EXCELLENT", "5, EXCELLENT",
@@ -152,7 +147,7 @@ public class PlantServiceTest {
         PlantSpecies tenDays = speciesWithInterval(10, WateringIntervalUnit.DAY);
         mockOwnership(tenDays, dryDays);
 
-        PlantStatus status = service.getPlantStatus(ownershipId);
+        PlantStatus status = service.getPlantStatus(userId, ownershipId);
 
         assertEquals(expected, status.plantCondition());
         assertEquals(tenDays.id(), status.plantSpeciesId());
@@ -164,14 +159,14 @@ public class PlantServiceTest {
         mockOwnership(speciesWithInterval(interval, unit), 0);
 
         assertEquals("Dry for 0 days, watering interval " + days + " days",
-                service.getPlantStatus(ownershipId).description());
+                service.getPlantStatus(userId, ownershipId).description());
     }
 
     @Test
     public void testPlantStatusMissingPlant() {
         when(ownerships.getById(ownershipId)).thenReturn(Optional.empty());
 
-        assertThrows(NoSuchElementException.class, () -> service.getPlantStatus(ownershipId));
+        assertThrows(NoSuchElementException.class, () -> service.getPlantStatus(userId, ownershipId));
     }
 
     @ParameterizedTest
@@ -267,10 +262,6 @@ public class PlantServiceTest {
                 List.of(new PlantNetDiseaseResponse.Result("CODE", score, "Leaf rust"))));
 
         assertEquals(expected, service.checkupPlant(image).plantCondition());
-    }
-
-    private void mockUser() {
-        when(users.getById(userId)).thenReturn(Optional.of(new User(userId, "dev", "dev@example.com")));
     }
 
     private void mockOwnership(PlantSpecies plant, int dryDays) {

@@ -8,10 +8,8 @@ import jakarta.ws.rs.WebApplicationException;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import si.uni.lj.fri.plantcare.persistence.dao.PlantOwnershipDao;
 import si.uni.lj.fri.plantcare.persistence.dao.PlantSpeciesDao;
-import si.uni.lj.fri.plantcare.persistence.dao.UserDao;
 import si.uni.lj.fri.plantcare.persistence.model.PlantOwnership;
 import si.uni.lj.fri.plantcare.persistence.model.PlantSpecies;
-import si.uni.lj.fri.plantcare.persistence.model.User;
 import si.uni.lj.fri.plantcare.persistence.model.WateringIntervalUnit;
 import si.uni.lj.fri.plantcare.services.external.PerenualSpeciesDetails;
 import si.uni.lj.fri.plantcare.services.external.PerenualSpeciesList;
@@ -46,21 +44,14 @@ public class PlantService {
     PlantNetClient plantNet;
 
     @Inject
-    UserDao users;
-
-    @Inject
     PlantSpeciesDao species;
 
     @Inject
     PlantOwnershipDao ownerships;
 
     @Transactional
-    public void deletePlant(UUID plantId) {
-        boolean found = ownerships.delete(plantId);
-
-        if (!found) {
-            throw new NoSuchElementException("Plant could not be deleted.");
-        }
+    public void deletePlant(UUID userId, UUID plantOwnershipId) {
+        ownerships.delete(findOwned(userId, plantOwnershipId).id());
     }
 
     public PlantSpecies identifyPlant(byte[] image) {
@@ -126,15 +117,12 @@ public class PlantService {
 
     @Transactional
     public UserPlant addPlantToCollection(UUID userId, PlantSpecies plantSpecies) {
-        User owner = users.getById(userId)
-                .orElseThrow(() -> new NoSuchElementException("User not found: " + userId));
-
         PlantSpecies savedSpecies = species.getByPerenualSpeciesId(plantSpecies.perenualSpeciesId())
                 // Create species in DB if it doesn't exist
                 .orElseGet(() -> species.create(plantSpecies));
 
         // Create entry in ownership DB that links the plant species to the user
-        PlantOwnership ownership = ownerships.create(new PlantOwnership(null, savedSpecies, owner.id(), 0));
+        PlantOwnership ownership = ownerships.create(new PlantOwnership(null, savedSpecies, userId, 0));
         return toUserPlant(ownership);
     }
 
@@ -156,9 +144,14 @@ public class PlantService {
 
     /* Get a single plant from a user's collection */
     @Transactional
-    public UserPlant getPlant(UUID plantOwnershipId) {
+    public UserPlant getPlant(UUID userId, UUID plantOwnershipId) {
+        return toUserPlant(findOwned(userId, plantOwnershipId));
+    }
+
+    /* Someone else's plant is reported as missing, so that its existence is not revealed */
+    private PlantOwnership findOwned(UUID userId, UUID plantOwnershipId) {
         return ownerships.getById(plantOwnershipId)
-                .map(PlantService::toUserPlant)
+                .filter(ownership -> ownership.ownerId().equals(userId))
                 .orElseThrow(() -> new NoSuchElementException("Plant ownership not found: " + plantOwnershipId));
     }
 
@@ -174,10 +167,11 @@ public class PlantService {
 
     /* Get the plant's status */
     @Transactional
-    public PlantStatus getPlantStatus(UUID plantOwnershipId) {
-        PlantOwnership ownership = ownerships.getById(plantOwnershipId)
-                .orElseThrow(() -> new NoSuchElementException("Plant ownership not found: " + plantOwnershipId));
+    public PlantStatus getPlantStatus(UUID userId, UUID plantOwnershipId) {
+        return statusOf(findOwned(userId, plantOwnershipId));
+    }
 
+    PlantStatus statusOf(PlantOwnership ownership) {
         PlantSpecies plant = ownership.plantSpecies();
         int intervalDays = Math.max(1, toDays(plant.wateringInterval(), plant.wateringIntervalUnit()));
         int dryDays = ownership.drynessCounter();

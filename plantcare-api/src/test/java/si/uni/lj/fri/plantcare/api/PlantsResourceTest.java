@@ -5,6 +5,7 @@ import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.ServerErrorException;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,6 +32,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -42,6 +44,9 @@ public class PlantsResourceTest {
 
     @Mock
     HttpHeaders headers;
+
+    @Mock
+    JsonWebToken jwt;
 
     @InjectMocks
     PlantsResource resource;
@@ -69,7 +74,7 @@ public class PlantsResourceTest {
 
     @BeforeEach
     void setUp() {
-        resource.userId = userId;
+        lenient().when(jwt.getSubject()).thenReturn(userId.toString());
     }
 
     @Test
@@ -108,19 +113,19 @@ public class PlantsResourceTest {
     public void testDeletePlant() {
         resource.deletePlant(ownershipId);
 
-        verify(service).deletePlant(ownershipId);
+        verify(service).deletePlant(userId, ownershipId);
     }
 
     @Test
     public void testDeleteMissingPlant() {
-        doThrow(new NoSuchElementException("Missing")).when(service).deletePlant(ownershipId);
+        doThrow(new NoSuchElementException("Missing")).when(service).deletePlant(userId, ownershipId);
 
         assertThrows(NotFoundException.class, () -> resource.deletePlant(ownershipId));
     }
 
     @Test
     public void testFetchPlantStatus() {
-        when(service.getPlantStatus(ownershipId)).thenReturn(status);
+        when(service.getPlantStatus(userId, ownershipId)).thenReturn(status);
 
         PlantStatus result = resource.fetchPlantStatus(ownershipId);
 
@@ -132,7 +137,7 @@ public class PlantsResourceTest {
 
     @Test
     public void testFetchStatusOfMissingPlant() {
-        when(service.getPlantStatus(ownershipId)).thenThrow(new NoSuchElementException("Missing"));
+        when(service.getPlantStatus(userId, ownershipId)).thenThrow(new NoSuchElementException("Missing"));
 
         assertThrows(NotFoundException.class, () -> resource.fetchPlantStatus(ownershipId));
     }
@@ -149,7 +154,7 @@ public class PlantsResourceTest {
 
     @Test
     public void testFetchPlantData() {
-        when(service.getPlant(ownershipId)).thenReturn(plant);
+        when(service.getPlant(userId, ownershipId)).thenReturn(plant);
 
         PlantOwnership result = resource.fetchPlantData(ownershipId);
 
@@ -159,7 +164,7 @@ public class PlantsResourceTest {
 
     @Test
     public void testFetchDataOfMissingPlant() {
-        when(service.getPlant(ownershipId)).thenThrow(new NoSuchElementException("Missing"));
+        when(service.getPlant(userId, ownershipId)).thenThrow(new NoSuchElementException("Missing"));
 
         assertThrows(NotFoundException.class, () -> resource.fetchPlantData(ownershipId));
     }

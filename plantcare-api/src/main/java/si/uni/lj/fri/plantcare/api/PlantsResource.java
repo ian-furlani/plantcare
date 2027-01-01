@@ -1,5 +1,6 @@
 package si.uni.lj.fri.plantcare.api;
 
+import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
@@ -8,7 +9,7 @@ import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.ServerErrorException;
 import jakarta.ws.rs.core.Response;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 import si.uni.lj.fri.plantcare.model.PlantOwnership;
 import si.uni.lj.fri.plantcare.model.PlantSpecies;
 import si.uni.lj.fri.plantcare.model.PlantStatus;
@@ -23,13 +24,13 @@ import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 
+@Authenticated
 public class PlantsResource implements PlantsApi {
     @Inject
     PlantService plantService;
 
     @Inject
-    @ConfigProperty(name = "plantcare.user-id", defaultValue = "00000000-0000-0000-0000-000000000001")
-    UUID userId;
+    JsonWebToken jwt;
 
     @Context
     HttpHeaders headers;
@@ -41,7 +42,7 @@ public class PlantsResource implements PlantsApi {
             throw new ServerErrorException(Response.Status.NOT_IMPLEMENTED);
         }
         try {
-            return toModel(plantService.addPlantToCollection(userId, Files.readAllBytes(body.toPath())));
+            return toModel(plantService.addPlantToCollection(userId(), Files.readAllBytes(body.toPath())));
         } catch (NoSuchElementException e) {
             org.jboss.logging.Logger.getLogger(PlantsResource.class).warn(e.getMessage());
             throw new BadRequestException(e.getMessage(), e);
@@ -54,7 +55,7 @@ public class PlantsResource implements PlantsApi {
     @Override
     public void deletePlant(UUID plantOwnershipId) {
         try {
-            plantService.deletePlant(plantOwnershipId);
+            plantService.deletePlant(userId(), plantOwnershipId);
         }
         catch (NoSuchElementException e) {
             org.jboss.logging.Logger.getLogger(PlantsResource.class).warn(e.getMessage());
@@ -65,7 +66,7 @@ public class PlantsResource implements PlantsApi {
     @Override
     public PlantOwnership fetchPlantData(UUID plantOwnershipId) {
         try {
-            return toModel(plantService.getPlant(plantOwnershipId));
+            return toModel(plantService.getPlant(userId(), plantOwnershipId));
         } catch (NoSuchElementException e) {
             throw new NotFoundException(e.getMessage(), e);
         }
@@ -90,7 +91,7 @@ public class PlantsResource implements PlantsApi {
     @Override
     public PlantStatus fetchPlantStatus(UUID plantOwnershipId) {
         try {
-            return toModel(plantService.getPlantStatus(plantOwnershipId));
+            return toModel(plantService.getPlantStatus(userId(), plantOwnershipId));
         } catch (NoSuchElementException e) {
             throw new NotFoundException(e.getMessage(), e);
         }
@@ -98,7 +99,7 @@ public class PlantsResource implements PlantsApi {
 
     @Override
     public List<PlantOwnership> listPlants() {
-        return plantService.listPlants(userId).stream()
+        return plantService.listPlants(userId()).stream()
                 .map(PlantsResource::toModel)
                 .toList();
     }
@@ -112,6 +113,11 @@ public class PlantsResource implements PlantsApi {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /* The Keycloak user who sent the request */
+    private UUID userId() {
+        return UUID.fromString(jwt.getSubject());
     }
 
     private static PlantSpecies toModel(si.uni.lj.fri.plantcare.persistence.model.PlantSpecies species) {
