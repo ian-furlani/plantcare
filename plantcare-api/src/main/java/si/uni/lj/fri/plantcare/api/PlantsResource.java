@@ -13,11 +13,13 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
 import si.uni.lj.fri.plantcare.model.PlantOwnership;
 import si.uni.lj.fri.plantcare.model.PlantSpecies;
 import si.uni.lj.fri.plantcare.model.PlantStatus;
+import si.uni.lj.fri.plantcare.persistence.model.PlantLocation;
 import si.uni.lj.fri.plantcare.services.PlantService;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.Locale;
@@ -36,13 +38,16 @@ public class PlantsResource implements PlantsApi {
     HttpHeaders headers;
 
     @Override
-    public PlantOwnership addPlant(File body) {
+    public PlantOwnership addPlant(File body, BigDecimal latitude, BigDecimal longitude) {
         MediaType type = headers.getMediaType();
         if (type == null || !"image".equalsIgnoreCase(type.getType())) {
             throw new ServerErrorException(Response.Status.NOT_IMPLEMENTED);
         }
+        if ((latitude == null) != (longitude == null)) {
+            throw new BadRequestException("Latitude and longitude must be provided together");
+        }
         try {
-            return toModel(plantService.addPlantToCollection(userId(), Files.readAllBytes(body.toPath())));
+            return toModel(plantService.addPlantToCollection(userId(), Files.readAllBytes(body.toPath()), new PlantLocation(latitude, longitude)));
         } catch (NoSuchElementException e) {
             org.jboss.logging.Logger.getLogger(PlantsResource.class).warn(e.getMessage());
             throw new BadRequestException(e.getMessage(), e);
@@ -67,6 +72,17 @@ public class PlantsResource implements PlantsApi {
     public PlantOwnership fetchPlantData(UUID plantOwnershipId) {
         try {
             return toModel(plantService.getPlant(userId(), plantOwnershipId));
+        } catch (NoSuchElementException e) {
+            throw new NotFoundException(e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public PlantOwnership updatePlantLocation(UUID plantOwnershipId,
+                                              si.uni.lj.fri.plantcare.model.PlantLocation plantLocation) {
+        try {
+            return toModel(plantService.updatePlantLocation(userId(), plantOwnershipId,
+                    new PlantLocation(plantLocation.getLatitude(), plantLocation.getLongitude())));
         } catch (NoSuchElementException e) {
             throw new NotFoundException(e.getMessage(), e);
         }
@@ -143,7 +159,9 @@ public class PlantsResource implements PlantsApi {
                 plant.ownershipId(),
                 plant.ownerId(),
                 plant.drynessCounter()
-        ).commonName(plant.commonName());
+        ).commonName(plant.commonName())
+                .latitude(plant.latitude())
+                .longitude(plant.longitude());
     }
 
     private static PlantStatus toModel(si.uni.lj.fri.plantcare.services.PlantStatus status) {
