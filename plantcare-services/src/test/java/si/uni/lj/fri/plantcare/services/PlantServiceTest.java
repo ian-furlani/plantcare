@@ -11,6 +11,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import si.uni.lj.fri.plantcare.persistence.dao.PlantOwnershipDao;
 import si.uni.lj.fri.plantcare.persistence.dao.PlantSpeciesDao;
+import si.uni.lj.fri.plantcare.persistence.model.PlantLocation;
 import si.uni.lj.fri.plantcare.persistence.model.PlantOwnership;
 import si.uni.lj.fri.plantcare.persistence.model.PlantSpecies;
 import si.uni.lj.fri.plantcare.persistence.model.WateringIntervalUnit;
@@ -19,6 +20,7 @@ import si.uni.lj.fri.plantcare.services.external.PerenualSpeciesList;
 import si.uni.lj.fri.plantcare.services.external.PlantNetDiseaseResponse;
 import si.uni.lj.fri.plantcare.services.external.PlantNetIdentifyResponse;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -54,7 +56,10 @@ public class PlantServiceTest {
     private final UUID ownershipId = UUID.randomUUID();
     private final PlantSpecies lavender = new PlantSpecies(UUID.randomUUID(), 1000, "Lavender",
             "Lavandula angustifolia", 7, WateringIntervalUnit.DAY, false);
-    private final PlantOwnership ownership = new PlantOwnership(ownershipId, lavender, userId, 0);
+    private final PlantOwnership ownership = new PlantOwnership(ownershipId, lavender, userId, 0,
+            new BigDecimal("46.050000"), new BigDecimal("14.468000"));
+    private final PlantLocation location = new PlantLocation(
+            new BigDecimal("46.05"), new BigDecimal("14.4680004"));
 
 
     @Test
@@ -79,7 +84,7 @@ public class PlantServiceTest {
         when(species.getByPerenualSpeciesId(1000)).thenReturn(Optional.of(lavender));
         when(ownerships.create(any())).thenReturn(ownership);
 
-        UserPlant plant = service.addPlantToCollection(userId, lavender);
+        UserPlant plant = service.addPlantToCollection(userId, lavender, location);
 
         assertEquals(ownershipId, plant.ownershipId());
         assertEquals(userId, plant.ownerId());
@@ -87,7 +92,20 @@ public class PlantServiceTest {
         verify(species, never()).create(any());
         ArgumentCaptor<PlantOwnership> created = ArgumentCaptor.forClass(PlantOwnership.class);
         verify(ownerships).create(created.capture());
-        assertEquals(new PlantOwnership(null, lavender, userId, 0), created.getValue());
+        assertEquals(new PlantOwnership(null, lavender, userId, 0,
+                new BigDecimal("46.050000"), new BigDecimal("14.468000")), created.getValue());
+    }
+
+    @Test
+    public void testAddPlantWithoutLocation() {
+        when(species.getByPerenualSpeciesId(1000)).thenReturn(Optional.of(lavender));
+        when(ownerships.create(any())).thenReturn(ownership);
+
+        service.addPlantToCollection(userId, lavender, new PlantLocation(null, null));
+
+        ArgumentCaptor<PlantOwnership> created = ArgumentCaptor.forClass(PlantOwnership.class);
+        verify(ownerships).create(created.capture());
+        assertEquals(new PlantOwnership(null, lavender, userId, 0, null, null), created.getValue());
     }
 
     @Test
@@ -96,7 +114,7 @@ public class PlantServiceTest {
         when(species.create(lavender)).thenReturn(lavender);
         when(ownerships.create(any())).thenReturn(ownership);
 
-        UserPlant plant = service.addPlantToCollection(userId, lavender);
+        UserPlant plant = service.addPlantToCollection(userId, lavender, location);
 
         assertEquals(lavender.id(), plant.id());
         verify(species).create(lavender);
@@ -110,7 +128,30 @@ public class PlantServiceTest {
         when(species.getByPerenualSpeciesId(42)).thenReturn(Optional.of(lavender));
         when(ownerships.create(any())).thenReturn(ownership);
 
-        assertEquals(ownershipId, service.addPlantToCollection(userId, image).ownershipId());
+        assertEquals(ownershipId, service.addPlantToCollection(userId, image, location).ownershipId());
+    }
+
+    @Test
+    public void testUpdatePlantLocation() {
+        mockOwnership(lavender, 4);
+
+        UserPlant plant = service.updatePlantLocation(userId, ownershipId,
+                new PlantLocation(new BigDecimal("45.548"), new BigDecimal("13.7300004")));
+
+        PlantOwnership moved = new PlantOwnership(ownershipId, lavender, userId, 4,
+                new BigDecimal("45.548000"), new BigDecimal("13.730000"));
+        verify(ownerships).update(moved);
+        assertEquals(moved.latitude(), plant.latitude());
+        assertEquals(moved.longitude(), plant.longitude());
+    }
+
+    @Test
+    public void testUpdateLocationOfOtherUsersPlant() {
+        mockOwnership(lavender, 0);
+
+        assertThrows(NoSuchElementException.class,
+                () -> service.updatePlantLocation(UUID.randomUUID(), ownershipId, location));
+        verify(ownerships, never()).update(any());
     }
 
     @Test
@@ -266,7 +307,8 @@ public class PlantServiceTest {
 
     private void mockOwnership(PlantSpecies plant, int dryDays) {
         when(ownerships.getById(ownershipId))
-                .thenReturn(Optional.of(new PlantOwnership(ownershipId, plant, userId, dryDays)));
+                .thenReturn(Optional.of(new PlantOwnership(ownershipId, plant, userId, dryDays,
+                        new BigDecimal("46.050000"), new BigDecimal("14.468000"))));
     }
 
     private void mockIdentification(String scientificName) {

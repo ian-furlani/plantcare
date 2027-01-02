@@ -1,0 +1,36 @@
+parameters:
+  - name: plant-ownership-id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+put:
+  tags: [plants]
+  operationId: updatePlantLocation
+  summary: Change the location of a plant
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../components/schemas/PlantLocation.yaml'
+  responses:
+    '200':
+      description: Plant with its new location
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/PlantOwnership.yaml'
+    '404':
+      $ref: '../components/responses/NotFound.yaml'
+    '401':
+      $ref: '../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../components/responses/Forbidden.yaml'
+    '400':
+      $ref: '../components/responses/BadRequest.yaml'
+    '415':
+      $ref: '../components/responses/UnsupportedMediaType.yaml'
+    '500':
+      $ref: '../components/responses/InternalError.yaml'

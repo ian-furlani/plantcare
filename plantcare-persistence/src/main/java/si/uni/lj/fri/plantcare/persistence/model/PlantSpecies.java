@@ -1,5 +1,6 @@
 package si.uni.lj.fri.plantcare.persistence.model;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 public record PlantSpecies(

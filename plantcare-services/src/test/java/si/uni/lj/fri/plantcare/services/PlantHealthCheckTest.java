@@ -11,6 +11,7 @@ import si.uni.lj.fri.plantcare.persistence.model.PlantOwnership;
 import si.uni.lj.fri.plantcare.persistence.model.PlantSpecies;
 import si.uni.lj.fri.plantcare.persistence.model.WateringIntervalUnit;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -40,7 +41,8 @@ public class PlantHealthCheckTest {
         UUID ownerId = UUID.randomUUID();
         PlantSpecies species = new PlantSpecies(UUID.randomUUID(), 1000, "Lavender",
                 "Lavandula angustifolia", 7, WateringIntervalUnit.DAY, false);
-        PlantOwnership ownership = new PlantOwnership(UUID.randomUUID(), species, ownerId, 0);
+        PlantOwnership ownership = new PlantOwnership(UUID.randomUUID(), species, ownerId, 0,
+                new BigDecimal("46.050000"), new BigDecimal("14.468000"));
         when(ownerships.getAll()).thenReturn(List.of(ownership));
         when(plantService.statusOf(ownership)).thenReturn(new PlantStatus(UUID.randomUUID(), "Dry for 0 days",
                 ownership.id(), species.id(), "Plant is well watered", "No action needed", PlantCondition.EXCELLENT));

@@ -10,6 +10,7 @@ import si.uni.lj.fri.plantcare.persistence.model.PlantOwnership;
 import si.uni.lj.fri.plantcare.persistence.model.PlantSpecies;
 import si.uni.lj.fri.plantcare.persistence.model.WateringIntervalUnit;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -42,7 +43,8 @@ public class JpaPlantOwnershipDaoTest {
             false
             );
     
-    private final PlantOwnership testOwnership = new PlantOwnership(null, testPlantSpecies, testOwnerId, 0);
+    private final PlantOwnership testOwnership = new PlantOwnership(null, testPlantSpecies, testOwnerId, 0,
+            new BigDecimal("46.050000"), new BigDecimal("14.468000"));
 
     private final PlantSpeciesEntity testSpeciesEntity = PlantSpeciesEntity.fromDomain(testPlantSpecies);
 
@@ -98,16 +100,20 @@ public class JpaPlantOwnershipDaoTest {
         PlantOwnershipEntity entity = testEntity();
         when(repo.findById(testOwnershipId)).thenReturn(entity);
 
-        boolean result = dao.update(new PlantOwnership(testOwnershipId, testPlantSpecies, testOwnerId, 5));
+        boolean result = dao.update(new PlantOwnership(testOwnershipId, testPlantSpecies, testOwnerId, 5,
+                new BigDecimal("45.548000"), new BigDecimal("13.730000")));
         assertTrue(result);
         assertEquals(5, entity.toDomain().drynessCounter());
+        assertEquals(new BigDecimal("45.548000"), entity.toDomain().latitude());
+        assertEquals(new BigDecimal("13.730000"), entity.toDomain().longitude());
     }
 
     @Test
     public void testUpdateMissing() {
         when(repo.findById(testOwnershipId)).thenReturn(null);
 
-        boolean result = dao.update(new PlantOwnership(testOwnershipId, testPlantSpecies, testOwnerId, 5));
+        boolean result = dao.update(new PlantOwnership(testOwnershipId, testPlantSpecies, testOwnerId, 5,
+                new BigDecimal("46.050000"), new BigDecimal("14.468000")));
         assertFalse(result);
     }
 }

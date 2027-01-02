@@ -23,6 +23,8 @@ paths:
     $ref: 'paths/plant-ownership-id.yaml'
   /users/plants/{plant-ownership-id}/status:
     $ref: 'paths/plant-ownership-id-status.yaml'
+  /users/plants/{plant-ownership-id}/location:
+    $ref: 'paths/plant-ownership-id-location.yaml'
   /users/plants/checkup:
     $ref: 'paths/checkup.yaml'
   /plants/species:

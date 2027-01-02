@@ -8,6 +8,7 @@ import jakarta.ws.rs.WebApplicationException;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import si.uni.lj.fri.plantcare.persistence.dao.PlantOwnershipDao;
 import si.uni.lj.fri.plantcare.persistence.dao.PlantSpeciesDao;
+import si.uni.lj.fri.plantcare.persistence.model.PlantLocation;
 import si.uni.lj.fri.plantcare.persistence.model.PlantOwnership;
 import si.uni.lj.fri.plantcare.persistence.model.PlantSpecies;
 import si.uni.lj.fri.plantcare.persistence.model.WateringIntervalUnit;
@@ -116,20 +117,29 @@ public class PlantService {
     }
 
     @Transactional
-    public UserPlant addPlantToCollection(UUID userId, PlantSpecies plantSpecies) {
+    public UserPlant addPlantToCollection(UUID userId, PlantSpecies plantSpecies, PlantLocation location) {
         PlantSpecies savedSpecies = species.getByPerenualSpeciesId(plantSpecies.perenualSpeciesId())
                 // Create species in DB if it doesn't exist
                 .orElseGet(() -> species.create(plantSpecies));
 
         // Create entry in ownership DB that links the plant species to the user
-        PlantOwnership ownership = ownerships.create(new PlantOwnership(null, savedSpecies, userId, 0));
+        PlantOwnership ownership = ownerships.create(new PlantOwnership(null, savedSpecies, userId, 0, location.latitude(), location.longitude()));
         return toUserPlant(ownership);
     }
 
     /* Add plant to user's collection from an image of the plant */
     @Transactional
-    public UserPlant addPlantToCollection(UUID userId, byte[] image) {
-        return addPlantToCollection(userId, identifyPlant(image));
+    public UserPlant addPlantToCollection(UUID userId, byte[] image, PlantLocation location) {
+        return addPlantToCollection(userId, identifyPlant(image), location);
+    }
+
+    @Transactional
+    public UserPlant updatePlantLocation(UUID userId, UUID plantOwnershipId, PlantLocation location) {
+        PlantOwnership current = findOwned(userId, plantOwnershipId);
+        PlantOwnership moved = new PlantOwnership(current.id(), current.plantSpecies(), current.ownerId(),
+                current.drynessCounter(), location.latitude(), location.longitude());
+        ownerships.update(moved);
+        return toUserPlant(moved);
     }
 
     /* List all plants a user owns */
@@ -233,7 +243,9 @@ public class PlantService {
                 s.indoor(),
                 ownership.id(),
                 ownership.ownerId(),
-                ownership.drynessCounter());
+                ownership.drynessCounter(),
+                ownership.latitude(),
+                ownership.longitude());
     }
 
     private static PlantSpecies toPlantSpecies(PerenualSpeciesDetails d) {

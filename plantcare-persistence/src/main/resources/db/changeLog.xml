@@ -9,4 +9,5 @@
     <include file="db/changes/004-user-email.sql"/>
     <include file="db/changes/005-keycloak-users.sql"/>
     <include file="db/changes/006-drop-owner-email.sql"/>
+    <include file="db/changes/007-plant-ownership-location.sql"/>
 </databaseChangeLog>
